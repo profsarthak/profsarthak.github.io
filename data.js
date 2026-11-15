@@ -227,6 +227,22 @@ window.SITE = {
     },
   ],
   blog: [
+    {
+      // Dated to the site's first commit (21 July 2026), so it mentions nothing later.
+      id: 'down-the-rabbit-hole', cat: 'REFLECTION', ic: 'rabbit', t: 'Down the rabbit-hole',
+      d: 'An introduction: what this site is, and why I built a file cabinet for my rabbit-holes.',
+      s: [['21 Jul 2026', 'date', 'o'], ['1 min', 'read']],
+      body: [
+        'Hi! I’m Sarthak, and this is where I document my rabbit-holes.',
+        'I like understanding anything that piques my curiosity, and how I understand something is by researching it. That usually means finding data on it, numeric or not, and reading the story it outlines. Sometimes the question is serious, like how to measure whether an intervention worked. Sometimes it is why people love video games that are brutally hard on them. I give both the same treatment.',
+        'Until now, all of that lived in scattered places: code in repositories, papers in a Drive folder, half-finished ideas in my head. I wanted one place where the work sits together, written for a curious reader and not only for someone who reads code.',
+        'So I built a file cabinet. Each drawer holds one kind of thing: projects I’ve built or am building, the repositories behind them, papers, the roles I’ve held, and the publications I keep coming back to. A project gets a page that says what it is, why I started it, and where it stands, including when the answer is “pre-data” or “it didn’t work”.',
+        'That last part matters to me. I’d like the things that didn’t work written up as carefully as the things that did. A rabbit-hole doesn’t always lead somewhere, and I’d like this site to say so honestly.',
+        'This drawer, the blog, is for the writing that doesn’t fit on a project page: data-stories, thoughts and reflections. More soon.',
+        'The quote on the front of the cabinet is from Alice, and it sums the whole thing up: “I almost wish I hadn’t gone down that rabbit-hole—and yet—and yet—it’s rather curious, you know, this sort of life!”',
+      ],
+      pull: 'A rabbit-hole doesn’t always lead somewhere, and I’d like this site to say so honestly.',
+    },
     // wip: no detail page — the card is the whole message.
     { id: 'b1', cat: 'WIP', ic: 'pen-line', t: 'Work in progress', d: 'Writing in progress — data-stories and reflections landing soon.', s: [['—', 'read'], ['—', 'date']], wip: true },
   ],
