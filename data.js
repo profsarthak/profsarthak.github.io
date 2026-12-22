@@ -84,14 +84,14 @@ window.SITE = {
     {
       // The id is part of the card's address, so it keeps its first name: links to #/projects/odisha-cyclones still work.
       id: 'odisha-cyclones', cat: 'VISUALISATION', ic: 'cloud-rain-wind', t: 'Cyclone Tracker',
-      d: 'Cyclones and typhoons around three places from my life — Odisha, Mumbai and the Philippines — replayed on a map.',
+      d: 'Cyclones and typhoons around three places from my life — Mumbai, the Philippines and Odisha — replayed on a map.',
       s: [['23', 'storms', 'o'], ['3', 'regions'], ['1999–2026', 'span']],
-      meta: [['Regions', 'Bay of Bengal · Arabian Sea · Western Pacific'], ['Tracks', 'IBTrACS · IMD bulletins'], ['Winds', 'IMD, 3-minute · JMA, 10-minute'], ['Basemap', 'Natural Earth, via QGIS'], ['Stack', 'R · D3'], ['Host', 'GitHub Pages']],
+      meta: [['Regions', 'Arabian Sea · Western Pacific · Bay of Bengal'], ['Tracks', 'IBTrACS · IMD bulletins'], ['Winds', 'IMD, 3-minute · JMA, 10-minute'], ['Basemap', 'Natural Earth, via QGIS'], ['Stack', 'R · D3'], ['Host', 'GitHub Pages']],
       links: [{ t: 'Open the tracker', u: 'https://profsarthak.github.io/cyclones/', d: 'Pick a region and a storm, then press play or drag the timeline. Every storm has its own link.' }],
       body: [
-        'My heritage is in Odisha, and I’ve lived there through some of these storms. I was born in Mumbai, and lived in the Philippines from 2005 to 2013. This is a way to watch the storms of all three places: pick a cyclone, press play or drag the timeline, and see it form at sea, come ashore, and break up.',
-        'There are 23. Nine affected Odisha, from the 1999 Super Cyclone to Akvan in 2026. Five are from the Arabian Sea, on Mumbai’s side of India; none of them hit the city itself. Nine are typhoons and tropical storms that crossed the Philippines in the years I lived there, listed by their local names: Ondoy, Sendong, Yolanda. A readout follows each storm’s wind, pressure and distance to land, and an event log marks when it strengthened, made landfall or weakened.',
-        'The tracks come from the IBTrACS archive, with the India Meteorological Department’s winds for Odisha and Mumbai and the Japan Meteorological Agency’s for the Philippines. The two measure wind differently, so storms compare within a region but not across them, and the page says so. IBTrACS doesn’t have values for the two 2026 storms yet, so those are read from the bulletins issued at the time. An R script prepares the data and the map is drawn in D3; zoom in and the names thin out the way they do on a web map.',
+        'I spent my infancy in Mumbai, my childhood in the Philippines, and my teenage years onwards in Odisha, where my heritage is and where I’ve lived through some of these storms. This is a way to watch the storms of all three places: pick a cyclone, press play or drag the timeline, and see it form at sea, come ashore, and break up.',
+        'There are 23. Five are from the Arabian Sea, on Mumbai’s side of India; none of them hit the city itself. Nine are typhoons and tropical storms that crossed the Philippines in the years I lived there, listed by their local names: Ondoy, Sendong, Yolanda. Nine affected Odisha, from the 1999 Super Cyclone to Akvan in 2026. A readout follows each storm’s wind, pressure and distance to land, and an event log marks when it strengthened, made landfall or weakened.',
+        'The tracks come from the IBTrACS archive, with the India Meteorological Department’s winds for Mumbai and Odisha and the Japan Meteorological Agency’s for the Philippines. The two measure wind differently, so storms compare within a region but not across them, and the page says so. IBTrACS doesn’t have values for the two 2026 storms yet, so those are read from the bulletins issued at the time. An R script prepares the data and the map is drawn in D3; zoom in and the names thin out the way they do on a web map.',
       ],
     },
     {
