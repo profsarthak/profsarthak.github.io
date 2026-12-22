@@ -82,6 +82,18 @@ window.SITE = {
       pull: 'If the balances don’t reconcile to the paisa, nothing gets written.',
     },
     {
+      id: 'odisha-cyclones', cat: 'VISUALISATION', ic: 'cloud-rain-wind', t: 'Odisha Cyclone Tracker',
+      d: 'Nine cyclones that affected Odisha, replayed on a map of the Bay of Bengal — from the 1999 Super Cyclone to Akvan in 2026.',
+      s: [['9', 'cyclones', 'o'], ['1999–2026', 'span']],
+      meta: [['Region', 'Bay of Bengal'], ['Tracks', 'IBTrACS · IMD bulletins'], ['Winds', 'IMD, 3-minute sustained'], ['Basemap', 'Natural Earth, via QGIS'], ['Stack', 'R · D3'], ['Host', 'GitHub Pages']],
+      links: [{ t: 'Open the tracker', u: 'https://profsarthak.github.io/odisha-cyclones/', d: 'Pick a storm, then press play or drag the timeline. Every storm has its own link.' }],
+      body: [
+        'My heritage is in Odisha, and I’ve lived there through some of these storms. This is a way to watch them again: pick a cyclone, press play or drag the timeline, and see it form in the Bay of Bengal, come ashore, and break up over land.',
+        'There are nine so far. Six made landfall in Odisha: the 1999 Super Cyclone, Phailin, Fani, Yaas, Dana and Akvan. The other three, Titli, Montha and Arnab, came ashore in Andhra Pradesh and are here for the rain, floods and landslides they brought to Odisha. A readout follows the storm’s wind, pressure and distance to land, and an event log marks each time it strengthened, made landfall or weakened.',
+        'The tracks are the India Meteorological Department’s, taken from the IBTrACS archive, so the storms can be compared on one scale. IBTrACS doesn’t have the department’s values for the two 2026 storms yet, so those are read from the bulletins it issued at the time, and the page says so. An R script prepares the data and the map is drawn in D3; zoom in and the names thin out the way they do on a web map, from countries to states to towns.',
+      ],
+    },
+    {
       id: 'wip-brain', cat: 'VISUALISATION', ic: 'brain-circuit', t: 'Progress Through Works',
       d: 'An interactive 2D/3D map of my notes on Works in Progress — every essay, the mechanisms it argues for, and the fields they belong to.',
       s: [['1,026', 'mechanisms', 'o'], ['199', 'essays'], ['22', 'domains']],
