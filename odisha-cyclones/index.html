@@ -26,7 +26,7 @@
    Under 960px it becomes one column: map, readout, scale, log.
    Brand: Technical Brutalist (bone + ink, one hot orange), from the personal-brand design system. */
 :root{
-  color-scheme:light;
+  color-scheme:light;   /* light only, like the rest of the site */
   --page:#edece3; --card:#f4f3ec; --sunken:#dcdccf;
   --ink:#161613; --ink-2:#3a3a33; --muted:#5e5e54; --faint:#6b6a60; --hair:#b7b6a8;
   --line:#161613; --shadow:#161613;
@@ -43,31 +43,6 @@
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --ease:cubic-bezier(.2,.6,.2,1);
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --page:#161613; --card:#1c1c18; --sunken:#0d0d0b;
-    --ink:#edece3; --ink-2:#dcdccf; --muted:#b7b6a8; --faint:#8f8e82; --hair:#3a3a33;
-    --line:#8a8a7e; --shadow:#3a3a33;
-    --accent:#e8531d; --accent-text:#f0764a; --accent-soft:#3b2117; --on-accent:#161613;
-    --ocean:#0f0f0d; --land:#24241e; --coast:#77766b; --grid:#1f1f1a; --halo:#0f0f0d;
-    --status-bg:rgba(22,22,19,.92);
-    --g-none:#6f6e64; --g-d:#77766b; --g-dd:#8a8a7e; --g-cs:#b7b6a8; --g-scs:#dcdccf;
-    --g-vscs:#f4f3ec; --g-escs:#e8531d; --g-sucs:#f0764a;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --page:#161613; --card:#1c1c18; --sunken:#0d0d0b;
-  --ink:#edece3; --ink-2:#dcdccf; --muted:#b7b6a8; --faint:#8f8e82; --hair:#3a3a33;
-  --line:#8a8a7e; --shadow:#3a3a33;
-  --accent:#e8531d; --accent-text:#f0764a; --accent-soft:#3b2117; --on-accent:#161613;
-  --ocean:#0f0f0d; --land:#24241e; --coast:#77766b; --grid:#1f1f1a; --halo:#0f0f0d;
-  --status-bg:rgba(22,22,19,.92);
-  --g-none:#6f6e64; --g-d:#77766b; --g-dd:#8a8a7e; --g-cs:#b7b6a8; --g-scs:#dcdccf;
-  --g-vscs:#f4f3ec; --g-escs:#e8531d; --g-sucs:#f0764a;
-  color-scheme:dark;
-}
-
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 [hidden]{display:none!important}
@@ -973,8 +948,6 @@ function readColors() {
   ["g-none", "g-d", "g-dd", "g-cs", "g-scs", "g-vscs", "g-escs", "g-sucs", "ink"].forEach(k => { C[k] = cs.getPropertyValue("--" + k).trim(); });
 }
 readColors();
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColors);
-new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 function drawStorm() {
