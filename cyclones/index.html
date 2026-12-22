@@ -599,7 +599,7 @@ const TIERS = {
 };
 
 /* What the page needs to know about each region; land, storms and winds come from tracker-data.js.
-   me      the line about Sarthak under the region's name
+   me      the part of Sarthak's life spent there, shown under the region's name
    view    the area shown at first, given the map's width in pixels; thumb is the area in the picker's mini-maps
    limit   how far the map can be panned
    grid    west, south, east, north of the lines of latitude and longitude
@@ -608,7 +608,7 @@ const TIERS = {
            the name sits on; the sixth lists places a sea's name can sit, so it can keep clear of the track */
 const UI = {
   odisha: {
-    name: "Odisha", me: "My heritage", sea: "Bay of Bengal", agency: "imd", zone: "ist", whole: "Whole bay",
+    name: "Odisha", me: "Teenage and onwards", sea: "Bay of Bengal", agency: "imd", zone: "ist", whole: "Whole bay",
     view: () => box(77.2, 0.6, 99.6, 26.6), thumb: box(77.2, 0.6, 99.6, 26.6), limit: [[60, -7], [116, 33]], grid: [55, -10, 120, 35],
     labels: [
     ["ODISHA", 84.2, 20.95, "home"],
@@ -634,7 +634,7 @@ const UI = {
     ]
   },
   mumbai: {
-    name: "Mumbai", me: "Where I was born", sea: "Arabian Sea", agency: "imd", zone: "ist", whole: "Whole sea",
+    name: "Mumbai", me: "Infancy", sea: "Arabian Sea", agency: "imd", zone: "ist", whole: "Whole sea",
     view: () => box(62, 5, 82.5, 26), thumb: box(62, 5, 82.5, 26), limit: [[46, -6], [100, 36]], grid: [40, -10, 105, 40],
     focus: box(71.3, 17.5, 74.5, 20.3),
     labels: [
@@ -658,7 +658,7 @@ const UI = {
     ]
   },
   philippines: {
-    name: "Philippines", me: "Where I lived, 2005–2013", sea: "Western Pacific", agency: "jma", zone: "pht", whole: "Whole map",
+    name: "Philippines", me: "Childhood", sea: "Western Pacific", agency: "jma", zone: "pht", whole: "Whole map",
     view: w => w < 600 ? box(112, 3, 138, 24) : box(104, 3, 146, 28), thumb: box(110, 1, 136, 26), limit: [[95, -6], [163, 36]], grid: [90, -10, 170, 40],
     labels: [
       ["PHILIPPINES", 122.6, 12.4, "home"],
