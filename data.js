@@ -134,13 +134,13 @@ window.SITE = {
     {
       id: 'qss', cat: 'DOMAIN', ic: 'book-open', t: 'The Quantitative Social Scientist',
       d: 'An intuition-first encyclopedia for quantitative social science — probability through inference, econometrics and causal inference.',
-      s: [['200+', 'entries', 'o'], ['11', 'tracks']],
-      meta: [['Entries', '200+'], ['Tracks', '11'], ['Format', 'Quarto'], ['Published', 'GitHub Pages'], ['Source', 'Private']],
+      s: [['250+', 'entries', 'o'], ['12', 'tracks']],
+      meta: [['Entries', '250+'], ['Tracks', '12'], ['Format', 'Quarto'], ['Published', 'GitHub Pages'], ['Source', 'Private']],
       links: [{ t: 'Read it', u: 'https://profsarthak.github.io/quant-social-scientist/', d: 'The live encyclopedia.' }],
       body: [
         'An intuition-first encyclopedia for quantitative social science research: basic probability through inference, econometrics, causal inference, and the statistical-versus-predictive divide. The aim is intuition before formalism.',
-        'More than 200 entries — articles across eleven tracks: a spine running from an overture and foundations through inference, regression, predictive modelling and causal inference to doing research in the world, plus standalone tracks on complexity science, dataframes, machine learning and meta-research, with appendices on the maths, computing and advanced probability.',
-        'Authored in Quarto and published to GitHub Pages. The published repository is build output — the authoring project is kept separate and private.',
+        'More than 250 entries — articles across twelve tracks: an optional primer on logic for researchers; a spine running from an overture and foundations through inference, regression, predictive modelling and causal inference to doing research in the world; and standalone tracks on complexity science, dataframes, machine learning and meta-research, with appendices on the maths, computing and advanced probability.',
+        'The home page is drawn as a route map: a main road that climbs from “what is chance?” to “what caused what?”, side roads that branch off when a question needs them, and the appendices running underneath. Authored in Quarto and published to GitHub Pages. The published repository is build output — the authoring project is kept separate and private.',
       ],
     },
   ],
@@ -227,6 +227,41 @@ window.SITE = {
     },
   ],
   blog: [
+    // Essays first published on Busara's blog (featured with permission). The
+    // detail pages summarise; the full text and references stay on Busara.
+    {
+      id: 'the-makings-of-a-wave', cat: 'ESSAY', ic: 'waves', t: 'The makings of a wave',
+      d: 'Part one of two, for Busara’s blog: what generative AI is doing to the first years of a career, and why the damage may not show.',
+      s: [['15 Dec 2026', 'date', 'o'], ['10 min', 'read']],
+      meta: [['Published', 'Busara blog · 15 Dec 2026'], ['Series', 'Part 1 of 2'], ['Claim', 'Masking']],
+      links: [
+        { t: 'Read it on Busara’s blog', u: 'https://busara.global/blog/the-makings-of-a-wave-considering-the-impact-of-generative-ai-on-the-new-cohorts/', d: 'The makings of a wave: Considering the impact of generative AI on the new cohorts — the full essay and its references.' },
+        { t: 'Part two', u: '#/blog/to-ride-the-wave-or-not', d: 'What it would cost.' },
+      ],
+      body: [
+        'The first of a two-part series I wrote for Busara’s blog on how generative AI is changing the early years of professional life. This part sets out what I’m seeing and what the evidence says; part two weighs what it would cost.',
+        'It starts between two camps I can’t choose between: friends whose employers now reward them for how much of their work runs through a model, and a professor who believes you earn an answer by doing the work that produces it. The evidence so far says the wave reaches the newest workers first. In the occupations most exposed to AI, employment for 22-to-25-year-olds fell by about 16% relative to the least exposed (Brynjolfsson et al., 2025), and at firms adopting generative AI, junior employment fell while senior employment held (Hosseini and Lichtinger, 2026).',
+        'But the people I worry about are the ones still at their desks. My claim is that generative AI lets young professionals skip the groundwork that builds judgement while making their work look as though they hadn’t. I call it masking. The output looks right, so no one looks harder; the résumé keeps compounding while the judgement underneath does not. Unlike an old bluff, it survives ordinary scrutiny, often including the scrutiny of the person doing it.',
+      ],
+      pull: 'AI doesn’t only do the work, it hides the failures the work was supposed to teach.',
+    },
+    {
+      id: 'to-ride-the-wave-or-not', cat: 'ESSAY', ic: 'scale', t: 'To ride the wave or not',
+      d: 'Part two: what masking might cost over a career, the best case against my worry, and a thought experiment with two desks.',
+      s: [['15 Dec 2026', 'date', 'o'], ['14 min', 'read']],
+      meta: [['Published', 'Busara blog · 15 Dec 2026'], ['Series', 'Part 2 of 2'], ['Method', 'Counterfactual · one analyst, two firms']],
+      links: [
+        { t: 'Read it on Busara’s blog', u: 'https://busara.global/blog/to-ride-the-wave-or-not-considering-what-it-costs-to-hand-work-to-ai-and-what-it-costs-to-hold-on-to-it/', d: 'To ride the wave or not: Considering what it costs to hand work to AI, and what it costs to hold on to it — the full essay and its references.' },
+        { t: 'Part one', u: '#/blog/the-makings-of-a-wave', d: 'What I’m seeing, and what the evidence says.' },
+      ],
+      body: [
+        'The second half of the series. Part one argued that generative AI lets young professionals skip the groundwork that builds judgement while hiding that they did; this part asks what that costs, and whether it costs anything at all.',
+        'The recession-graduate literature shows early conditions leaving long scars, but much of that healing came from moving to better employers: the skill was intact, the job was wrong. A masked worker has the opposite wound. They are well placed and promoted, and missing the judgement the early work was meant to build, which no change of firm can teach after the fact.',
+        'My friends’ answer is a good one: work has climbed the ladder of abstraction before, and judgement survived every rung. I think they’re right about the constant and wrong about where it comes from. Judgement is learned by producing analyses that fail, and generative AI can take that encounter away. Experiments on students, programmers and consultants point the same way.',
+        'Then I treat the claim the way I would a research question: one analyst, held fixed, placed at two firms. One automates her junior work for throughput; the other lets her take the first pass and takes it apart with her. If the two careers cross, as I assume but cannot show, masking is less a trait of a generation than an outcome of the desks we design for it.',
+      ],
+      pull: 'Masking is less a trait of a generation than an equilibrium outcome of the incentives that generation walks into.',
+    },
     {
       // Dated to the site's first commit (21 July 2026), so it mentions nothing later.
       id: 'down-the-rabbit-hole', cat: 'REFLECTION', ic: 'rabbit', t: 'Down the rabbit-hole',
@@ -267,7 +302,7 @@ window.SITE = {
     { yr: '2026', t: 'personal-finance-briefs', org: 'Personal Financier, forkable: R + DuckDB. Reconciles Indian bank and card statements to the paisa, labels every transaction, and emails a month-end brief.', ext: '★ 0', u: 'https://github.com/profsarthak/personal-finance-briefs' },
     { yr: '2026', t: 'kaggriculture', org: 'Agent for Kaggle’s Kaggriculture simulation: a greedy planner, the A/B and audit instruments that tested it, and 29 documents of findings — most of them negative.', ext: '★ 0', u: 'https://github.com/profsarthak/kaggriculture' },
     { yr: '2026', t: 'wip-brain', org: 'Interactive 2D/3D map of my Works in Progress Obsidian vault — 199 essays, 1,026 mechanisms, 22 domains. Standard-library Python publisher and a static 3d-force-graph page.', ext: '★ 0', u: 'https://github.com/profsarthak/wip-brain' },
-    { yr: '2026', t: 'quant-social-scientist', org: 'Rendered GitHub Pages site for The Quantitative Social Scientist — 200+ entries across eleven tracks and appendices, built from a private Quarto source.', ext: '★ 0', u: 'https://github.com/profsarthak/quant-social-scientist' },
+    { yr: '2026', t: 'quant-social-scientist', org: 'Rendered GitHub Pages site for The Quantitative Social Scientist — 250+ entries across twelve tracks and appendices, built from a private Quarto source.', ext: '★ 0', u: 'https://github.com/profsarthak/quant-social-scientist' },
   ],
   // Clippings. `yr` carries the filing tag and `ext` the domain — the row shape
   // is the same as repos, so this needs no new component.

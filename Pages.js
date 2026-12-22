@@ -1,3 +1,4 @@
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // Pages — section views (grid / list / tiles) and the card detail page.
 // All compose design-system components from the bundle namespace.
 const DS = () => window.SarthakVedantPersonalBrand_07ed34;
@@ -168,19 +169,25 @@ function DetailPage({
     className: "dlinks"
   }, /*#__PURE__*/React.createElement("div", {
     className: "dlh"
-  }, kind === 'papers' ? 'Papers' : 'Links'), links.map((l, i) => /*#__PURE__*/React.createElement("a", {
-    className: "dl",
-    key: i,
-    href: l.u,
-    target: "_blank",
-    rel: "noopener noreferrer"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "dlt"
-  }, l.t, /*#__PURE__*/React.createElement("i", {
-    "data-lucide": "arrow-up-right"
-  })), l.d && /*#__PURE__*/React.createElement("span", {
-    className: "dld"
-  }, l.d))))), aside.length > 0 && /*#__PURE__*/React.createElement("aside", null, /*#__PURE__*/React.createElement("div", {
+  }, kind === 'papers' ? 'Papers' : 'Links'), links.map((l, i) => {
+    // '#/…' links point inside this site (e.g. a series' other part):
+    // same tab, and an arrow that doesn't promise a new site.
+    const internal = l.u.startsWith('#');
+    return /*#__PURE__*/React.createElement("a", _extends({
+      className: "dl",
+      key: i,
+      href: l.u
+    }, internal ? {} : {
+      target: '_blank',
+      rel: 'noopener noreferrer'
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "dlt"
+    }, l.t, /*#__PURE__*/React.createElement("i", {
+      "data-lucide": internal ? 'arrow-right' : 'arrow-up-right'
+    })), l.d && /*#__PURE__*/React.createElement("span", {
+      className: "dld"
+    }, l.d));
+  }))), aside.length > 0 && /*#__PURE__*/React.createElement("aside", null, /*#__PURE__*/React.createElement("div", {
     className: "ah"
   }, "Details"), aside.map((r, i) => /*#__PURE__*/React.createElement("div", {
     className: "ar",
