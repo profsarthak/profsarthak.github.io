@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cyclone Tracker</title>
+<meta name="description" content="Replay 23 cyclones and typhoons around Odisha, Mumbai and the Philippines, from 1999 to 2026. Pick a storm, press play, and watch it form, make landfall and break up.">
+<meta name="author" content="Sarthak Mohanty">
+<link rel="canonical" href="https://profsarthak.github.io/cyclones/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23161613'/%3E%3Cpolygon points='16,5 27,16 16,27 5,16' fill='%23e8531d'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sarthak's Site">
+<meta property="og:title" content="Cyclone Tracker">
+<meta property="og:description" content="Replay 23 cyclones and typhoons around Odisha, Mumbai and the Philippines, from 1999 to 2026. Pick a storm, press play, and watch it form, make landfall and break up.">
+<meta property="og:url" content="https://profsarthak.github.io/cyclones/">
+<meta property="og:image" content="https://profsarthak.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sarthak Mohanty — applied behavioural science">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: an instrument console. Sticky status bar, title block with key figures,
+   a region switch over a strip of mini-maps to pick the storm, then the map card (crop marks, timeline) and event log beside a readout rail.
+   Under 960px it becomes one column: map, readout, scale, log.
+   Brand: Technical Brutalist (bone + ink, one hot orange), from the personal-brand design system. */
+:root{
+  color-scheme:light;   /* light only, like the rest of the site */
+  --page:#edece3; --card:#f4f3ec; --sunken:#dcdccf;
+  --ink:#161613; --ink-2:#3a3a33; --muted:#5e5e54; --faint:#6b6a60; --hair:#b7b6a8;
+  --line:#161613; --shadow:#161613;
+  --accent:#e8531d; --accent-text:#b53c12; --accent-soft:#fbe0d3; --on-accent:#161613;
+  --ocean:#f4f3ec; --land:#e9ebdf; --coast:#3a3a33; --grid:#dcdccf; --halo:#f4f3ec;
+  --status-bg:rgba(237,236,227,.92);
+  /* intensity ramp, shared by the IMD and JMA scales: ink tints for the weaker grades, orange only for the top two */
+  --g-none:#82817a; --g-d:#7f7e73; --g-dd:#6b6a60; --g-cs:#4e4e45; --g-scs:#3a3a33;
+  --g-vscs:#161613; --g-escs:#e8531d; --g-sucs:#b53c12;
+
+  --f-display:"Space Grotesk","Arial Narrow",system-ui,sans-serif;
+  --f-mono:"Space Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+  --f-data:"JetBrains Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.2,.6,.2,1);
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:#fff}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- status bar ---------- */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--status-bg)}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--status-bg);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px}
+.status-in{max-width:1180px;margin-inline:auto;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;
+  font:400 11px/1.4 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink);font-weight:700}
+.status .home{color:var(--ink);margin-right:14px;text-underline-offset:3px;text-decoration-thickness:1px}
+.status .home:hover{color:var(--accent-text)}
+.st-k{color:var(--muted)}
+.st-time{color:var(--ink)}
+
+/* ---------- page ---------- */
+.wrap{max-width:1180px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:flex;flex-direction:column;gap:28px}
+
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px 40px;align-items:end}
+.eyebrow{margin:0 0 6px;font:700 11px/1.4 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.eyebrow .dia{color:var(--accent)}
+h1{margin:0;font:700 clamp(60px,10.5vw,132px)/.82 var(--f-display);letter-spacing:-.05em;text-transform:uppercase;
+  display:flex;align-items:flex-start;gap:.12em;text-wrap:balance}
+h1 .yr{font:700 clamp(13px,1.6vw,16px)/1 var(--f-mono);letter-spacing:.08em;color:var(--accent-text);margin-top:.5em}
+.dek{margin:18px 0 0;max-width:60ch;color:var(--ink-2);font-size:16px;line-height:1.65}
+.figures{margin:0;display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);background:var(--card)}
+.figures>div{padding:12px 14px;min-width:0}
+.figures>div:nth-child(odd){border-right:1.5px solid var(--line)}
+.figures>div:nth-child(-n+2){border-bottom:1.5px solid var(--line)}
+.figures dt{font:700 10px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.figures dd{margin:4px 0 0;font:500 24px/1.1 var(--f-data);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.figures dd small{display:block;margin-top:4px;font:400 11px/1.35 var(--f-mono);letter-spacing:.02em;color:var(--muted)}
+.figures .hot dd{color:var(--accent-text)}
+
+/* ---------- region switch and storm picker ---------- */
+.chooser{scroll-margin-top:56px}
+.regions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1.5px solid var(--line)}
+.region{display:grid;align-content:start;gap:3px;min-width:0;padding:12px 14px 15px;text-align:left;cursor:pointer;background:none;border:0;
+  border-left:1.5px solid var(--line);color:var(--ink)}
+.region:first-child{border-left:0}
+.region:hover{background:var(--sunken)}
+.region[aria-pressed="true"]{box-shadow:inset 0 -5px 0 var(--accent)}
+.region:focus-visible{outline-offset:-4px}
+.rg-n{font:700 22px/1.1 var(--f-display);letter-spacing:-.02em;text-transform:uppercase}
+.rg-me{font:400 14px/1.35 var(--f-body);color:var(--ink-2)}
+.rg-s{font:400 11px/1.4 var(--f-mono);color:var(--muted)}
+.picker{display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,1fr))}
+.tab{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:12px;text-align:left;cursor:pointer;background:none;border:0;
+  border-left:1.5px solid var(--line);color:var(--ink)}
+.tab:first-child{border-left:0}
+.tab:hover{background:var(--sunken)}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.tab:focus-visible{outline-offset:-4px}
+.thumb{flex:none;width:46px;height:52px;border:1px solid currentColor}
+.thumb use{fill:currentColor;opacity:.2}
+.t-line{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.t-lf{fill:var(--accent)}
+.tab-w{display:grid;min-width:0}
+.tab-n{font:700 18px/1.1 var(--f-display);letter-spacing:-.02em;text-transform:uppercase}
+.tab-s{font:400 11px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---------- console ---------- */
+.console{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.frame{position:relative;min-width:0}
+.main-col{display:flex;flex-direction:column;gap:28px;min-width:0}
+.crop{position:absolute;width:12px;height:12px;border-color:var(--ink);border-style:solid;border-width:0;pointer-events:none}
+.crop.tl{top:-9px;left:-9px;border-top-width:1.5px;border-left-width:1.5px}
+.crop.tr{top:-9px;right:-9px;border-top-width:1.5px;border-right-width:1.5px}
+.crop.bl{bottom:-9px;left:-9px;border-bottom-width:1.5px;border-left-width:1.5px}
+.crop.br{bottom:-9px;right:-9px;border-bottom-width:1.5px;border-right-width:1.5px}
+.card{background:var(--card);border:1.5px solid var(--line);box-shadow:5px 5px 0 var(--shadow)}
+.map-card{position:relative;display:flex;flex-direction:column}
+
+.map{position:relative;height:clamp(400px,66vh,720px);background:var(--ocean);overflow:hidden;cursor:grab;touch-action:none}
+.map:active{cursor:grabbing}
+.map svg,.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map canvas{pointer-events:none}
+.map-error{position:absolute;inset:0;display:grid;place-items:center;padding:24px;margin:0;text-align:center;color:var(--muted);font:13px/1.5 var(--f-mono)}
+
+/* map layers */
+.ocean{fill:var(--ocean)}
+.grid{fill:none;stroke:var(--grid);stroke-width:1;vector-effect:non-scaling-stroke}
+.grid-minor{stroke-dasharray:1 3}
+.land{fill:var(--land);stroke:var(--coast);stroke-width:.8;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.home-area{fill:url(#dither);stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.dither-bg{fill:var(--land)}
+.dither-dot{fill:var(--accent);opacity:.55}
+.seg{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.seg-pre{stroke-dasharray:2 6}
+.g-none{stroke:var(--g-none)} .g-d{stroke:var(--g-d)} .g-dd{stroke:var(--g-dd)} .g-cs{stroke:var(--g-cs)}
+.g-scs{stroke:var(--g-scs)} .g-vscs{stroke:var(--g-vscs)} .g-escs{stroke:var(--g-escs)} .g-sucs{stroke:var(--g-sucs)}
+.ob{fill:var(--ocean);stroke-width:1.5;cursor:pointer}
+.ob:hover{fill:var(--accent)}
+
+.map text{paint-order:stroke;stroke:var(--halo);stroke-width:3px;stroke-linejoin:round}
+.grid-labels text{font:400 10px var(--f-mono);fill:var(--muted);letter-spacing:.04em}
+.lb{transition:opacity .16s linear}
+.lb text{font:400 11px var(--f-mono);fill:var(--ink-2)}
+.lb-dot{fill:var(--ink)}
+.lb-sea text{letter-spacing:.32em;fill:var(--muted)}
+.lb-country text{font-weight:700;letter-spacing:.18em;fill:var(--muted)}
+.lb-state text{letter-spacing:.18em;fill:var(--muted)}
+.lb-home text{font:700 12px var(--f-mono);letter-spacing:.26em;fill:var(--accent-text)}
+.lb-water text{font-style:italic;fill:var(--muted)}
+.mk text{font:700 10.5px var(--f-mono);letter-spacing:.08em;fill:var(--ink)}
+.mk .sub{font-weight:400;fill:var(--ink-2);letter-spacing:.02em}
+.mk-lf .ring{fill:none;stroke:var(--accent);stroke-width:2}
+.mk-lf .hair{stroke:var(--accent);stroke-width:1.5}
+.mk-lf text{fill:var(--accent-text)}
+.lf-pulse{fill:none;stroke:var(--accent);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.lf-pulse.go{animation:pulse 1.2s var(--ease) 2}
+@keyframes pulse{from{opacity:.95;transform:scale(1)}to{opacity:0;transform:scale(6)}}
+.mk-pk rect{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+.mk-end path{stroke:var(--ink);stroke-width:1.5;fill:none}
+
+/* map tools */
+.tools{position:absolute;top:12px;right:12px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.tool{min-width:34px;height:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--card);border:1.5px solid var(--line);box-shadow:2px 2px 0 var(--shadow);cursor:pointer;
+  font:700 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;
+  transition:transform 110ms var(--ease),box-shadow 110ms var(--ease),background 110ms var(--ease)}
+.tool.sq{padding:0;width:34px;font-size:17px;letter-spacing:0}
+.tool:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--shadow)}
+.tool:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--shadow)}
+.tool[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.tool .box{flex:none;width:9px;height:9px;border:1.5px solid currentColor}
+.tool[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.zoom-read{font:400 10px/1 var(--f-mono);letter-spacing:.08em;color:var(--muted);padding:4px 6px;background:var(--card);border:1px solid var(--hair)}
+
+/* timeline */
+.timeline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;border-top:1.5px solid var(--line);
+  background:var(--card);padding:14px 16px 10px}
+.transport{display:flex;gap:6px}
+.btn{height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  background:var(--card);border:1.5px solid var(--line);box-shadow:3px 3px 0 var(--shadow);
+  font:700 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;
+  transition:transform 110ms var(--ease),box-shadow 110ms var(--ease)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--shadow)}
+.btn.play{background:var(--accent);color:var(--on-accent);min-width:96px;justify-content:center}
+.btn.icon{width:38px;padding:0;justify-content:center;font-size:14px}
+.btn .speed{font-variant-numeric:tabular-nums}
+.scrub{position:relative;padding:14px 0 20px;min-width:0}
+.scrub input{--pct:0%;-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;background:transparent;cursor:pointer}
+.scrub input::-webkit-slider-runnable-track{height:8px;border:1.5px solid var(--line);
+  background:linear-gradient(to right,var(--ink) var(--pct),var(--sunken) var(--pct))}
+.scrub input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:26px;margin-top:-10.5px;background:var(--accent);
+  border:1.5px solid var(--line);box-shadow:2px 2px 0 var(--shadow)}
+.scrub input::-moz-range-track{height:5px;border:1.5px solid var(--line);background:var(--sunken)}
+.scrub input::-moz-range-progress{height:5px;background:var(--ink)}
+.scrub input::-moz-range-thumb{width:12px;height:24px;border-radius:0;background:var(--accent);border:1.5px solid var(--line);box-shadow:2px 2px 0 var(--shadow)}
+.scrub input:focus-visible{outline-offset:4px}
+.rail-ticks,.rail-marks{position:absolute;left:7px;right:7px;pointer-events:none}
+.rail-ticks{bottom:0;height:16px}
+.rail-marks{top:0;height:12px}
+.tick{position:absolute;bottom:0;transform:translateX(-50%);font:400 10px/1 var(--f-mono);letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.tick::before{content:"";position:absolute;left:50%;bottom:13px;width:1px;height:5px;background:var(--hair)}
+.mark{position:absolute;top:0;width:2px;height:11px;transform:translateX(-50%);background:var(--ink)}
+.mark.lf{background:var(--accent);width:3px}
+.mark.nm{height:7px;top:4px}
+
+/* ---------- rail ---------- */
+.rail{display:flex;flex-direction:column;gap:22px;min-width:0}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1.5px solid var(--line);
+  font:700 10.5px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase}
+.flag{padding:2px 6px;border:1.5px solid var(--line);font-size:10px}
+.flag.land{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.flag.end{background:var(--ink);color:var(--page);border-color:var(--ink)}
+
+.ro{padding:14px 14px 4px}
+.ro-grade{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ro-code{font:700 40px/1 var(--f-display);letter-spacing:-.03em}
+.ro-code.hot{color:var(--accent-text)}
+.ro-gname{font:400 11px/1.35 var(--f-mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.ro-wind{display:flex;align-items:baseline;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ro-num{font:500 52px/1 var(--f-data);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ro-unit{font:700 13px var(--f-mono);letter-spacing:.06em}
+.ro-kt{flex-basis:100%;font:400 11px/1.4 var(--f-mono);color:var(--muted)}
+.windbar{position:relative;height:12px;margin:12px 0 4px;border:1.5px solid var(--line);background:var(--sunken)}
+.windbar .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--wb,var(--ink))}
+.windbar .th{position:absolute;top:-1.5px;bottom:-1.5px;width:1px;background:var(--line);opacity:.45}
+.windbar-scale{display:flex;justify-content:space-between;font:400 9.5px/1 var(--f-mono);color:var(--muted);letter-spacing:.04em;margin-bottom:12px}
+.ro-grid{display:grid;grid-template-columns:1fr 1fr;margin:0 -14px;border-top:1.5px solid var(--line)}
+.ro-grid>div{padding:10px 14px;min-width:0}
+.ro-grid>div:nth-child(odd){border-right:1.5px solid var(--line)}
+.ro-grid>div:nth-child(-n+2){border-bottom:1.5px solid var(--line)}
+.ro-grid dt{font:700 9.5px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ro-grid dd{margin:3px 0 0;font:500 15px/1.25 var(--f-data);font-variant-numeric:tabular-nums}
+
+.legend{list-style:none;margin:0;padding:6px 0}
+.lg{display:grid;grid-template-columns:30px 46px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 12px;font:400 11px/1.3 var(--f-mono);color:var(--muted)}
+.lg b{color:var(--ink);font-weight:700}
+.lg .kmh{font-variant-numeric:tabular-nums}
+.lg svg{display:block}
+.lg.on{background:var(--sunken);color:var(--ink)}
+.lg.on b::before{content:"◆ ";color:var(--accent)}
+.lg-note{margin:0;padding:6px 12px 10px;border-top:1px solid var(--hair);font:400 10.5px/1.45 var(--f-mono);color:var(--muted)}
+
+.log{list-style:none;margin:0;padding:6px 0;columns:2 250px;column-gap:0}
+.log li{break-inside:avoid}
+.ev{display:grid;grid-template-columns:96px minmax(0,1fr);gap:2px 10px;width:100%;padding:7px 12px;text-align:left;cursor:pointer;
+  background:none;border:0;color:var(--faint)}
+.ev:hover{background:var(--sunken)}
+.ev-time{grid-row:span 2;font:400 10.5px/1.5 var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.ev-title{font:500 13.5px/1.35 var(--f-body)}
+.ev-sub{font:400 10.5px/1.4 var(--f-mono)}
+.ev.done{color:var(--ink)}
+.ev.done .ev-time,.ev.done .ev-sub{color:var(--muted)}
+.ev.now .ev-title::before{content:"◆ ";color:var(--accent)}
+.ev.lf.done .ev-title{color:var(--accent-text)}
+
+.memory{border:1.5px dashed var(--hair);padding:0}
+.memory .panel-h{border-bottom:1.5px dashed var(--hair);color:var(--muted)}
+.memory p{margin:0;padding:12px;font:italic 400 14px/1.6 var(--f-body);color:var(--muted)}
+
+/* ---------- sources ---------- */
+.sources{border-top:1.5px solid var(--line);padding-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 28px;
+  font:400 11px/1.55 var(--f-mono);color:var(--muted)}
+.sources p{margin:0;max-width:65ch}
+.sources b{display:block;color:var(--ink);letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
+  .console{grid-template-columns:minmax(0,1fr)}
+  .main-col{display:contents}
+  .frame{order:1} .rail{order:2} .log-card{order:3}
+  .rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+}
+@media (max-width:860px){
+  .picker{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tab{flex-direction:row;align-items:center;gap:10px;padding:10px 12px}
+  .tab:nth-child(3n+1){border-left:0}
+  .tab:nth-child(n+4){border-top:1.5px solid var(--line)}
+  .tab:last-child:not(:nth-child(3n)){border-right:1.5px solid var(--line)}
+  .head{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .tab{flex-direction:column;align-items:flex-start;gap:6px;padding:8px}
+  .tab-n{font-size:16px}
+  .region{padding:10px 8px 13px}
+  .rg-n{font-size:clamp(12px,3.7vw,20px)}
+  .rg-me{font-size:13px}
+  .rg-c{display:none}
+  .map{height:auto;aspect-ratio:4/5;max-width:100%}
+  .tools{position:static;flex-direction:row;align-items:stretch;padding:10px 12px;border-top:1.5px solid var(--line)}
+  .tool{flex:1 1 auto;height:44px;padding:0 6px;letter-spacing:.02em}
+  .tool.sq{flex:0 0 40px;width:40px}
+  .tool .long,.zoom-read{display:none}
+  .timeline{grid-template-columns:minmax(0,1fr)}
+  .transport{justify-content:flex-start}
+  .tick.minor{display:none}
+  .st-pos,.st-bay{display:none}
+  .figures dd{font-size:20px}
+}
+@media (prefers-reduced-motion: reduce){
+  .lf-pulse.go{animation:none}
+  .tool,.btn,.lb{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="status">
+  <div class="status-in">
+    <span><a class="home" href="../#/projects/odisha-cyclones"><span aria-hidden="true">←</span> Sarthak’s site</a> <b>◆ <span id="st-name">Fani 2019</span></b><span class="st-bay" id="st-sea"> · Bay of Bengal</span></span>
+    <span class="st-time"><span class="st-k">Storm.time</span> <span id="st-time">—</span></span>
+    <span class="st-pos" id="st-pos">—</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <header class="head">
+    <div>
+      <p class="eyebrow"><span class="dia">◆</span> /01 — Cyclone tracker · <span id="eb-region">Odisha</span></p>
+      <h1><span id="storm-name">Fani</span><span class="yr" id="storm-year">2019</span></h1>
+      <p class="dek" id="dek"></p>
+    </div>
+    <dl class="figures">
+      <div class="hot"><dt>Peak wind</dt><dd id="fig-peak">—</dd></div>
+      <div><dt>Lowest pressure</dt><dd id="fig-pres">—</dd></div>
+      <div class="hot"><dt>Landfall</dt><dd id="fig-lf">—</dd></div>
+      <div><dt>Distance travelled</dt><dd id="fig-dist">—</dd></div>
+    </dl>
+  </header>
+
+  <div class="chooser card" id="chooser">
+    <nav class="regions" id="regions" aria-label="Choose a region"></nav>
+    <nav class="picker" id="picker" aria-label="Choose a storm"></nav>
+  </div>
+
+  <section class="console" aria-label="Track replay">
+    <div class="main-col">
+      <div class="frame">
+        <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+        <div class="card map-card" id="map-card">
+          <div class="map" id="map"></div>
+          <div class="tools" id="tools">
+            <button class="tool sq" id="zin" type="button" aria-label="Zoom in">+</button>
+            <button class="tool sq" id="zout" type="button" aria-label="Zoom out">−</button>
+            <button class="tool" id="z-home" type="button">Odisha</button>
+            <button class="tool" id="z-all" type="button">Whole bay</button>
+            <button class="tool" id="follow" type="button" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>Follow<span class="long"> storm</span></span></button>
+            <span class="zoom-read" id="zoom-read" aria-hidden="true">×1.0</span>
+          </div>
+          <div class="timeline">
+            <div class="transport">
+              <button class="btn play" id="play" type="button" aria-pressed="false">▶ Play</button>
+              <button class="btn icon" id="restart" type="button" aria-label="Play from the start">⏮</button>
+              <button class="btn" id="speed" type="button" aria-label="Playback speed">Speed <span class="speed" id="speed-v">1×</span></button>
+            </div>
+            <div class="scrub">
+              <div class="rail-marks" id="marks"></div>
+              <label for="scrub" class="sr">Storm time</label>
+              <input type="range" id="scrub" min="0" max="70" step="0.01" value="0">
+              <div class="rail-ticks" id="ticks"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="card log-card" aria-labelledby="log-h">
+        <div class="panel-h"><span id="log-h">/04 — Event log</span><span id="log-tz">IST</span></div>
+        <ol class="log" id="log"></ol>
+      </section>
+    </div>
+
+    <aside class="rail">
+      <section class="card" aria-labelledby="ro-h">
+        <div class="panel-h"><span id="ro-h">/02 — Readout</span><span class="flag" id="ro-flag">At sea</span></div>
+        <div class="ro">
+          <div class="ro-grade"><span class="ro-code" id="ro-code">—</span><span class="ro-gname" id="ro-gname">&nbsp;</span></div>
+          <div class="ro-wind"><span class="ro-num" id="ro-wind">—</span><span class="ro-unit">km/h</span><span class="ro-kt" id="ro-kt">&nbsp;</span></div>
+          <div class="windbar" aria-hidden="true"><div class="fill" id="wb-fill"></div></div>
+          <div class="windbar-scale" aria-hidden="true"><span>0</span><span id="wb-text">Depression → Super cyclone</span><span>280</span></div>
+          <dl class="ro-grid">
+            <div><dt>Pressure</dt><dd id="ro-pres">—</dd></div>
+            <div><dt>Position</dt><dd id="ro-pos">—</dd></div>
+            <div><dt>To land</dt><dd id="ro-land">—</dd></div>
+            <div><dt>Since first fix</dt><dd id="ro-age">—</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="lg-h">
+        <div class="panel-h"><span id="lg-h">/03 — <span id="lg-agency">IMD</span> intensity scale</span><span>km/h</span></div>
+        <ul class="legend" id="legend"></ul>
+        <p class="lg-note">Line weight follows wind speed. Dashed line: the disturbance before <span id="lg-agency2">IMD</span> started tracking it.</p>
+        <p class="lg-note" id="lg-jma" hidden>JMA’s track records stop at “typhoon”. The split into very strong (VSTY) and violent (VTY) uses the wind limits JMA sets for those classes.</p>
+        <p class="lg-note" id="lg-old" hidden>This storm is graded on today’s scale so it can be compared with the others. IMD’s own record has no “extremely severe” step for it and calls those winds “very severe”.</p>
+      </section>
+
+      <section class="memory" id="mem" aria-labelledby="mem-h" hidden>
+        <div class="panel-h"><span id="mem-h">/05 — Where I was</span></div>
+        <p id="mem-text"></p>
+      </section>
+    </aside>
+  </section>
+
+  <footer class="sources">
+    <p id="src-final"><b>Track</b>IBTrACS v04r01, <span id="src-file"></span> file (NOAA NCEI), storm <span id="src-sid"></span>. Grades, winds and pressure are <span id="src-agency"></span> values carried in IBTrACS. Positions are its average of the tracks that different agencies drew.<span id="src-prov" hidden> IBTrACS still marks this storm as provisional, so its values may change.</span></p>
+    <p id="src-bull" hidden><b>Track</b>Read from the bulletins IMD issued while the storm was active. IMD’s final track isn’t in IBTrACS yet, and it may differ from this one. Winds are the middle of the range IMD gave, and a few missing bulletins are filled in from the ones on either side.</p>
+    <p><b>Units</b>Winds are <span id="src-units"></span> sustained winds; knots × 1.852 = km/h. Times are <span id="src-tz"></span>. Positions are every 3 hours, and values between them are interpolated.</p>
+    <p><b>Comparing regions</b>The India Meteorological Department (IMD) averages wind over 3 minutes, and the Japan Meteorological Agency (JMA), used for the Philippines, over 10. The same storm reads lower on JMA’s measure, so compare storms within a region, not across them.</p>
+    <p><b>Landfall</b><span id="src-lfhow"></span><span id="src-lf"></span></p>
+    <p id="src-tail" hidden><b>Where the replay stops</b>At the last position <span id="src-tail-a">IMD</span> graded. IBTrACS follows what was left of this storm for another <span id="src-tail-h"></span> hours using other agencies’ data.</p>
+    <p><b>Basemap</b>Natural Earth, from the world map bundled with QGIS. Land is drawn as one shape, without borders.</p>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha512-vc58qvvBdrDR4etbxMdlTt4GBQk1qjvyORR2nrsPsFPyrs+/u5c3+1Ct6upOgdZoIl7eq6k3a1UPDSNAQi/32A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="tracker-data.js"></script>
+<script>
+(() => {
+"use strict";
+const D = window.CYCLONE_DATA;
+const $ = id => document.getElementById(id);
+const mapEl = $("map");
+if (!D || !D.regions || !window.d3) {
+  const p = document.createElement("p");
+  p.className = "map-error";
+  p.textContent = "The map could not load. Check that tracker-data.js sits next to this page and that the d3 script is reachable.";
+  mapEl.appendChild(p);
+  return;
+}
+
+/* ------------------------------------------------- where I was ---- */
+/* Sarthak's own memories, keyed by storm id (the part after # in the address).
+   A storm without an entry doesn't show the card. Example:
+     "fani-2019": "I was in …", */
+const MEMORIES = {
+};
+
+/* ---------------------------------------------------------- helpers ---- */
+const KMH = kt => Math.round(kt * 1.852);
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ramp = (v, a, b) => clamp((v - a) / (b - a), 0, 1);          // 0 at a, 1 at b
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+/* The two agencies whose records are used. kt is the lowest wind of each grade on the agency's current scale; hot grades are drawn in orange. */
+const AGENCY = {
+  imd: {
+    name: "IMD", full: "RSMC New Delhi (IMD)", file: "North Indian Ocean", mean: "3-minute", bar: "Depression → Super cyclone",
+    noWind: "IMD gives a grade here but no wind", low: "depression",
+    grades: [
+      { code: "D",    key: "d",    name: "Depression",                      short: "Depression",        kt: 17,  kmh: "31–49" },
+      { code: "DD",   key: "dd",   name: "Deep Depression",                 short: "Deep depression",   kt: 28,  kmh: "50–61" },
+      { code: "CS",   key: "cs",   name: "Cyclonic Storm",                  short: "Cyclonic storm",    kt: 34,  kmh: "62–88" },
+      { code: "SCS",  key: "scs",  name: "Severe Cyclonic Storm",           short: "Severe",            kt: 48,  kmh: "89–117" },
+      { code: "VSCS", key: "vscs", name: "Very Severe Cyclonic Storm",      short: "Very severe",       kt: 64,  kmh: "118–166" },
+      { code: "ESCS", key: "escs", name: "Extremely Severe Cyclonic Storm", short: "Extremely severe",  kt: 90,  kmh: "167–221", hot: true },
+      { code: "SuCS", key: "sucs", name: "Super Cyclonic Storm",            short: "Super cyclonic",    kt: 120, kmh: "222+", hot: true }
+    ],
+    stages: S => [
+      ["Depression forms", "IMD starts tracking it"],
+      ["Deep depression", "50+ km/h"],
+      [S.named ? `Named ${S.title}` : "Cyclonic storm", S.named ? "Cyclonic storm, 62+ km/h" : "62+ km/h", "nm"],
+      ["Severe cyclonic storm", "89+ km/h"],
+      ["Very severe cyclonic storm", "118+ km/h"],
+      ["Extremely severe", "167+ km/h"],
+      ["Super cyclonic storm", "222+ km/h"]
+    ]
+  },
+  jma: {
+    name: "JMA", full: "RSMC Tokyo (Japan Meteorological Agency)", file: "Western Pacific", mean: "10-minute", bar: "Depression → Violent typhoon",
+    noWind: "JMA gives no wind for a depression", low: "tropical depression", back: "Back to a tropical storm",
+    grades: [
+      { code: "TD",   key: "d",    name: "Tropical Depression",   short: "Tropical depression",   kt: 25,  kmh: "under 62" },
+      { code: "TS",   key: "cs",   name: "Tropical Storm",        short: "Tropical storm",        kt: 34,  kmh: "62–88" },
+      { code: "STS",  key: "scs",  name: "Severe Tropical Storm", short: "Severe tropical storm", kt: 48,  kmh: "89–117" },
+      { code: "TY",   key: "vscs", name: "Typhoon",               short: "Typhoon",               kt: 64,  kmh: "118–156" },
+      { code: "VSTY", key: "escs", name: "Very Strong Typhoon",   short: "Very strong",           kt: 85,  kmh: "157–193", hot: true },
+      { code: "VTY",  key: "sucs", name: "Violent Typhoon",       short: "Violent",               kt: 105, kmh: "194+", hot: true }
+    ],
+    stages: S => [
+      ["Tropical depression forms", "JMA starts tracking it"],
+      [`Named ${S.intl || S.title}`, "Tropical storm, 62+ km/h", "nm"],
+      ["Severe tropical storm", "89+ km/h"],
+      ["Typhoon", "118+ km/h"],
+      ["Very strong typhoon", "157+ km/h"],
+      ["Violent typhoon", "194+ km/h"]
+    ]
+  }
+};
+let A = AGENCY.imd;                                                 // the agency of the region on show
+const gradeOf = c => A.grades.find(g => g.code === c) || null;
+const rankOf = c => A.grades.findIndex(g => g.code === c) + 1;
+const keyOf = c => { const g = gradeOf(c); return g ? g.key : "none"; };
+const lineWidth = kt => 1.5 + 4.5 * clamp((kt - 17) / 98, 0, 1.3);
+
+const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const MONTH = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const pad = n => String(n).padStart(2, "0");
+const ZONES = { ist: { ms: 330 * 60000, abbr: "IST", long: "IST (UTC+5:30)" }, pht: { ms: 480 * 60000, abbr: "PHT", long: "Philippine time (PHT, UTC+8)" } };
+let Z = ZONES.ist;
+const localParts = ms => { const d = new Date(ms + Z.ms); return { d: d.getUTCDate(), mi: d.getUTCMonth(), m: MON[d.getUTCMonth()], y: d.getUTCFullYear(), hh: pad(d.getUTCHours()), mm: pad(d.getUTCMinutes()) }; };
+const fmtDay = ms => { const x = localParts(ms); return `${pad(x.d)} ${x.m} ${x.y}`; };
+const fmtLong = ms => { const x = localParts(ms); return `${x.d} ${MONTH[x.mi]} ${x.y}`; };
+const fmtClock = ms => { const x = localParts(ms); return `${x.hh}:${x.mm} ${Z.abbr}`; };
+const fmtShort = ms => { const x = localParts(ms); return `${pad(x.d)} ${x.m} · ${x.hh}:${x.mm}`; };
+const fmtPos = (lat, lon) => `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"} ${lon.toFixed(1)}°E`;
+
+/* ----------------------------------------------------------- storms ---- */
+function sampleOf(P, t) {
+  const last = P.length - 1;
+  t = clamp(t, 0, last);
+  const i = Math.min(Math.floor(t), last - 1), f = t - i, a = P[i], b = P[i + 1];
+  const lerp = (x, y) => (x == null || y == null) ? (f < 0.5 ? x : y) : x + (y - x) * f;
+  return { t, lat: lerp(a.lat, b.lat), lon: lerp(a.lon, b.lon), wind: lerp(a.wind, b.wind), eff: lerp(a.eff, b.eff),
+           pres: lerp(a.pres, b.pres), d2l: lerp(a.d2l, b.d2l), ms: a.ms + (b.ms - a.ms) * f, grade: P[Math.floor(t)].grade };
+}
+
+function buildModel(S) {
+  /* eff: wind used for drawing. Where the agency gives a grade but no wind, the lowest wind of that grade stands in. */
+  const P = S.points.map(p => {
+    const g = gradeOf(p.grade);
+    return Object.assign({}, p, { ms: Date.parse(p.t), eff: p.wind != null ? p.wind : (g ? g.kt : null) });
+  });
+  const LAST = P.length - 1, LF = S.landfall || null, over = at => S.over.some(([a, b]) => at >= a && at <= b);
+  let peakI = -1, presI = -1;
+  P.forEach((p, i) => {
+    if (p.wind != null && (peakI < 0 || p.wind > P[peakI].wind)) peakI = i;
+    if (p.pres != null && (presI < 0 || p.pres < P[presI].pres)) presI = i;
+  });
+
+  const ev = [];
+  if (rankOf(P[0].grade) === 0) ev.push({ at: 0, title: "First fix", sub: `Disturbance at ${P[0].lat.toFixed(1)}°N` });
+  const stages = A.stages(S).map(([title, sub, kind], r) => ({ at: P.findIndex(p => rankOf(p.grade) >= r + 1), title, sub, kind }));
+  /* when a storm jumps a grade, keep only the higher of the two stages */
+  stages.forEach((s, i) => { if (s.at >= 0 && !(stages[i + 1] && stages[i + 1].at === s.at)) ev.push(s); });
+  if (peakI >= 0) ev.push({ at: peakI, title: `Peak: ${KMH(P[peakI].wind)} km/h`, sub: `${P[peakI].wind} kt · ${P[peakI].pres} hPa`, kind: "pk" });
+  (S.earlier || []).forEach(c => ev.push({
+    at: c.index, title: `Crosses ${c.region === "Andaman and Nicobar" ? "the Andaman Islands" : c.region}`, sub: `${KMH(c.wind)} km/h`, zoom: 5 }));
+  if (LF) ev.push({ at: LF.index, title: `Landfall near ${LF.near}`, sub: `${LF.region} · ${KMH(LF.wind)} km/h`, kind: "lf", zoom: 6 });
+  (S.later || []).forEach(c => ev.push({
+    at: c.index, title: `${c.country === LF.country ? "Crosses" : "Reaches"} ${c.region}`, zoom: 5,
+    sub: c.wind != null ? `${KMH(c.wind)} km/h` : gradeOf(P[Math.floor(c.index)].grade).short }));
+  const top = LF ? LF.index : peakI, topRank = rankOf(P[Math.floor(top)].grade);
+  const w = P.findIndex((p, j) => j > top && rankOf(p.grade) > 0 && rankOf(p.grade) < topRank);
+  if (w >= 0 && w < LAST && rankOf(P[w].grade) > 1) ev.push({ at: w, title: over(w) ? "Weakens over land" : "Weakens", sub: `Down to ${gradeOf(P[w].grade).name.toLowerCase()}` });
+  let low = false;                                                  // down to a depression, and back up if it recovers
+  for (let j = Math.floor(top) + 1; j < LAST; j++) {
+    const r = rankOf(P[j].grade);
+    if (!low && r === 1) { low = true; ev.push({ at: j, title: `Down to a ${A.low}`, sub: P[j].wind != null ? `${KMH(P[j].wind)} km/h` : A.back ? "Under 62 km/h" : "" }); if (!A.back) break; }
+    else if (low && r > 1) { low = false; ev.push({ at: j, title: A.back, sub: `${KMH(P[j].wind)} km/h` }); }
+  }
+  ev.push({ at: LAST, title: `Track ends${S.end.region ? " over " + S.end.region : " at sea"}`, sub: S.tail_hours > 0 ? `${A.name}’s last position` : "The storm breaks up", kind: "end" });
+  ev.sort((a, b) => a.at - b.at);
+  ev.forEach(e => { e.ms = sampleOf(P, e.at).ms; });
+
+  let km = 0;
+  for (let i = 1; i <= LAST; i++) km += d3.geoDistance([P[i - 1].lon, P[i - 1].lat], [P[i].lon, P[i].lat]) * 6371;
+  /* where the spiral starts to come apart: at landfall, or for storms that carry on past it, once they fall below 60% of their peak */
+  let fade = LF ? { from: LF.index, wind: LF.wind, step: 0.12 } : null;
+  if (!LF || S.later.length) {
+    let j = LAST; while (j > peakI && !(P[j].eff >= 0.6 * P[peakI].wind)) j--;
+    fade = { from: j, wind: P[j].eff, step: 0 };
+  }
+  return { S, P, LAST, LF, peakI, presI, events: ev, km, over, fade, entry: 0,
+           firstGraded: P.findIndex(p => rankOf(p.grade) >= 1),
+           hours: Math.round((P[LAST].ms - P[0].ms) / 3600000),
+           full: S.intl ? `${S.title} (${S.intl}) ${S.season}` : S.named ? `${S.title} ${S.season}` : `${S.title} ${S.tag}`,
+           opening: LF ? Math.max(0, LF.index - 2.4) : Math.max(0, peakI) };
+}
+/* -------------------------------------------------------- regions ---- */
+function fixWinding(geom) {
+  const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
+  polys.forEach(poly => {
+    if (d3.geoArea({ type: "Polygon", coordinates: [poly[0]] }) > 2 * Math.PI) poly.forEach(r => r.reverse());
+  });
+  return geom;
+}
+const box = (x0, y0, x1, y1) => ({ type: "MultiPoint", coordinates: [[x0, y0], [x1, y1]] });
+
+/* Labels follow the zoom the way a web map does. V is how many degrees fit across the shorter side
+   of the view: about 30 shows the whole bay, 6 frames Odisha, 2 is a stretch of coast.
+   Each tier gives its opacity at V, so names fade instead of switching. */
+const TIERS = {
+  country: V => ramp(V, 9, 13),
+  state:   V => Math.min(ramp(V, 3.6, 5.2), 1 - ramp(V, 13, 17)),
+  home:    V => ramp(V, 3.6, 5.2),
+  sea:     V => ramp(V, 5, 8),
+  city:    () => 1,
+  town:    V => 1 - ramp(V, 10, 11.5),
+  small:   V => 1 - ramp(V, 6.4, 7.4),
+  local:   V => 1 - ramp(V, 3.8, 4.6)
+};
+
+/* What the page needs to know about each region; land, storms and winds come from tracker-data.js.
+   me      the line about Sarthak under the region's name
+   view    the area shown at first, given the map's width in pixels; thumb is the area in the picker's mini-maps
+   limit   how far the map can be panned
+   grid    west, south, east, north of the lines of latitude and longitude
+   focus   what the home button zooms to, if not the whole highlighted area
+   labels  in priority order: where two would overlap, the earlier one stays. The fifth value is the side of the dot
+           the name sits on; the sixth lists places a sea's name can sit, so it can keep clear of the track */
+const UI = {
+  odisha: {
+    name: "Odisha", me: "My heritage", sea: "Bay of Bengal", agency: "imd", zone: "ist", whole: "Whole bay",
+    view: () => box(77.2, 0.6, 99.6, 26.6), thumb: box(77.2, 0.6, 99.6, 26.6), limit: [[60, -7], [116, 33]], grid: [55, -10, 120, 35],
+    labels: [
+    ["ODISHA", 84.2, 20.95, "home"],
+    ["Puri", 85.831, 19.813, "city", "l"], ["Kolkata", 88.364, 22.573, "city", "r"], ["Visakhapatnam", 83.218, 17.687, "city", "l"],
+    ["Chennai", 80.271, 13.083, "city", "l"], ["Dhaka", 90.413, 23.81, "city", "r"], ["Yangon", 96.173, 16.84, "city", "r"],
+    ["Port Blair", 92.726, 11.623, "city", "r"],
+    ["BAY OF BENGAL", 89.6, 15.4, "sea", null, [[89.6, 15.4], [86.2, 11.6], [91, 13], [86.8, 9.4], [90.6, 8.6], [90.4, 15.5]]], ["ANDAMAN SEA", 96.4, 11.4, "sea"], ["INDIAN OCEAN", 82.8, 1.4, "sea"],
+    ["INDIA", 78.4, 22.4, "country"], ["SRI LANKA", 80.75, 7.6, "country"], ["BANGLADESH", 90.2, 25.0, "country"], ["MYANMAR", 95.6, 21.4, "country"],
+    ["Bhubaneswar", 85.825, 20.296, "town", "l"], ["Paradip", 86.611, 20.316, "town", "r"], ["Balasore", 86.933, 21.494, "town", "r"],
+    ["Gopalpur", 84.912, 19.264, "town", "l"], ["Kakinada", 82.247, 16.989, "town", "l"],
+    ["ANDHRA PRADESH", 79.6, 15.9, "state"], ["TELANGANA", 79.1, 17.8, "state"], ["CHHATTISGARH", 81.6, 21.6, "state"],
+    ["JHARKHAND", 85.3, 23.75, "state"], ["WEST BENGAL", 87.6, 23.3, "state"], ["BIHAR", 85.6, 25.8, "state"],
+    ["MEGHALAYA", 91.2, 25.45, "state"], ["TRIPURA", 91.7, 23.75, "state"], ["ASSAM", 92.7, 26.3, "state"], ["TAMIL NADU", 78.4, 11.2, "state"],
+    ["Cuttack", 85.883, 20.462, "small", "l"], ["Dhamra", 86.96, 20.79, "small", "r"], ["Konark", 86.095, 19.888, "small", "r"],
+    ["Berhampur", 84.794, 19.315, "small", "l"], ["Palasa", 84.41, 18.772, "small", "l"], ["Digha", 87.509, 21.627, "small", "r"],
+    ["Sambalpur", 83.97, 21.47, "small", "l"], ["Rourkela", 84.85, 22.26, "small", "r"], ["Ranchi", 85.31, 23.34, "small", "l"],
+    ["Jamshedpur", 86.2, 22.8, "small", "r"], ["Chilika", 85.33, 19.68, "small", "water"], ["Srikakulam", 83.9, 18.3, "small", "l"], ["Narsapur", 81.697, 16.434, "small", "l"],
+    ["Khulna", 89.54, 22.845, "small", "r"], ["Patna", 85.14, 25.59, "small", "r"], ["Shillong", 91.88, 25.57, "small", "r"],
+    ["Bhadrak", 86.5, 21.06, "local", "l"], ["Kendrapara", 86.42, 20.5, "local", "l"], ["Jagatsinghpur", 86.17, 20.25, "local", "r"],
+    ["Baripada", 86.73, 21.93, "local", "l"], ["Keonjhar", 85.58, 21.63, "local", "l"], ["Angul", 85.1, 20.84, "local", "l"],
+    ["Dhenkanal", 85.6, 20.66, "local", "l"], ["Nayagarh", 85.1, 20.13, "local", "l"], ["Khordha", 85.62, 20.18, "local", "l"],
+    ["Rayagada", 83.42, 19.17, "local", "l"], ["Bhawanipatna", 83.17, 19.91, "local", "l"], ["Koraput", 82.71, 18.81, "local", "l"]
+    ]
+  },
+  mumbai: {
+    name: "Mumbai", me: "Where I was born", sea: "Arabian Sea", agency: "imd", zone: "ist", whole: "Whole sea",
+    view: () => box(62, 5, 82.5, 26), thumb: box(62, 5, 82.5, 26), limit: [[46, -6], [100, 36]], grid: [40, -10, 105, 40],
+    focus: box(71.3, 17.5, 74.5, 20.3),
+    labels: [
+      ["MAHARASHTRA", 76.4, 19.4, "home"],
+      ["Mumbai", 72.835, 18.94, "city", "l"], ["Karachi", 67.01, 24.861, "city", "r"], ["Ahmedabad", 72.571, 23.023, "city", "r"],
+      ["Panaji", 73.828, 15.49, "city", "l"], ["Kochi", 76.267, 9.931, "city", "l"], ["Bengaluru", 77.594, 12.972, "city", "l"],
+      ["Hyderabad", 78.487, 17.385, "city", "l"], ["Colombo", 79.861, 6.927, "city", "l"], ["Muscat", 58.383, 23.588, "city", "l"],
+      ["ARABIAN SEA", 66, 15.5, "sea", null, [[66, 15.5], [65.6, 12], [65.8, 9.4], [66, 7], [65.4, 18.6]]], ["INDIAN OCEAN", 72, 1.4, "sea"],
+      ["INDIA", 77.4, 22.4, "country"], ["PAKISTAN", 67.6, 25.9, "country"], ["SRI LANKA", 80.75, 7.6, "country"], ["OMAN", 57, 21, "country"],
+      ["Pune", 73.856, 18.52, "town", "r"], ["Surat", 72.831, 21.17, "town", "r"], ["Nashik", 73.79, 19.997, "town", "r"],
+      ["Ratnagiri", 73.3, 16.99, "town", "l"], ["Porbandar", 69.609, 21.642, "town", "l"], ["Veraval", 70.37, 20.91, "town", "l"],
+      ["Mangaluru", 74.856, 12.914, "town", "l"], ["Nagpur", 79.088, 21.146, "town", "l"],
+      ["GUJARAT", 71.4, 22.5, "state"], ["RAJASTHAN", 73.6, 25.6, "state"], ["MADHYA PRADESH", 77.8, 23.4, "state"], ["KARNATAKA", 75.9, 14.4, "state"],
+      ["TELANGANA", 79.1, 17.8, "state"], ["KERALA", 76.6, 10.5, "state"], ["TAMIL NADU", 78.4, 11.2, "state"], ["SINDH", 68.8, 25.3, "state"],
+      ["Alibag", 72.872, 18.641, "small", "l"], ["Shrivardhan", 73.013, 18.045, "small", "l"], ["Thane", 72.978, 19.218, "small", "r"],
+      ["Dahanu", 72.73, 19.97, "small", "l"], ["Diu", 70.987, 20.714, "small", "l"], ["Una", 71.038, 20.823, "small", "r"],
+      ["Bhavnagar", 72.152, 21.764, "small", "l"], ["Rajkot", 70.802, 22.304, "small", "l"], ["Vadodara", 73.181, 22.307, "small", "r"],
+      ["Dwarka", 68.968, 22.245, "small", "l"], ["Satara", 74.0, 17.68, "small", "r"], ["Kolhapur", 74.243, 16.705, "small", "r"],
+      ["Navi Mumbai", 73.03, 19.033, "local", "r"], ["Virar", 72.81, 19.46, "local", "l"], ["Murud", 72.96, 18.33, "local", "l"],
+      ["Kalyan", 73.13, 19.24, "local", "r"], ["Lonavala", 73.41, 18.75, "local", "r"], ["Daman", 72.83, 20.41, "local", "l"], ["Chiplun", 73.52, 17.53, "local", "r"]
+    ]
+  },
+  philippines: {
+    name: "Philippines", me: "Where I lived, 2005–2013", sea: "Western Pacific", agency: "jma", zone: "pht", whole: "Whole map",
+    view: w => w < 600 ? box(112, 3, 138, 24) : box(104, 3, 146, 28), thumb: box(110, 1, 136, 26), limit: [[95, -6], [163, 36]], grid: [90, -10, 170, 40],
+    labels: [
+      ["PHILIPPINES", 122.6, 12.4, "home"],
+      ["Manila", 120.984, 14.599, "city", "l"], ["Cebu", 123.885, 10.316, "city", "l"], ["Davao", 125.613, 7.073, "city", "l"],
+      ["Taipei", 121.565, 25.033, "city", "r"], ["Hong Kong", 114.17, 22.32, "city", "l"], ["Ho Chi Minh City", 106.66, 10.77, "city", "l"],
+      ["Da Nang", 108.2, 16.07, "city", "l"], ["Hanoi", 105.85, 21.03, "city", "l"], ["Bangkok", 100.5, 13.75, "city", "r"],
+      ["Naha", 127.68, 26.21, "city", "r"], ["Koror", 134.48, 7.34, "city", "r"],
+      ["PHILIPPINE SEA", 132, 17.5, "sea", null, [[132, 17.5], [133, 20.5], [134, 12.5], [133, 15], [132, 22.6], [133, 5]]],
+      ["SOUTH CHINA SEA", 114.6, 15.4, "sea", null, [[114.6, 15.4], [114, 17.6], [113.6, 12], [113.6, 9], [114.6, 19.6], [113.4, 7]]],
+      ["CELEBES SEA", 122.6, 3.9, "sea"], ["SULU SEA", 120.1, 8.2, "sea"],
+      ["VIETNAM", 107.9, 13.2, "country"], ["CHINA", 111.4, 25.2, "country"], ["TAIWAN", 121, 23.7, "country"], ["MALAYSIA", 114.6, 3.9, "country"],
+      ["INDONESIA", 114.6, 0.4, "country"], ["THAILAND", 102, 15.7, "country"], ["CAMBODIA", 104.9, 12.7, "country"], ["LAOS", 103.6, 18.9, "country"],
+      ["Tacloban", 125.004, 11.243, "town", "r"], ["Legazpi", 123.744, 13.139, "town", "r"], ["Baguio", 120.593, 16.402, "town", "l"],
+      ["Cagayan de Oro", 124.647, 8.482, "town", "l"], ["Iloilo", 122.564, 10.72, "town", "l"], ["Tuguegarao", 121.727, 17.613, "town", "l"],
+      ["Puerto Princesa", 118.735, 9.74, "town", "l"], ["Zamboanga", 122.079, 6.921, "town", "l"],
+      ["LUZON", 121.2, 16.9, "state"], ["VISAYAS", 123.3, 11.4, "state"], ["MINDANAO", 124.9, 7.8, "state"],
+      ["Quezon City", 121.044, 14.676, "small", "r"], ["Guiuan", 125.725, 11.033, "small", "r"], ["Baganga", 126.56, 7.573, "small", "r"],
+      ["Iligan", 124.243, 8.228, "small", "l"], ["Dingalan", 121.392, 15.389, "small", "r"], ["Palanan", 122.43, 17.059, "small", "r"],
+      ["Divilacan", 122.297, 17.333, "small", "r"], ["Aparri", 121.637, 18.357, "small", "r"], ["Laoag", 120.594, 18.197, "small", "l"],
+      ["Baler", 121.562, 15.759, "small", "r"], ["Virac", 124.237, 13.585, "small", "r"], ["Naga", 123.187, 13.622, "small", "l"],
+      ["Borongan", 125.432, 11.608, "small", "r"], ["Hinatuan", 126.337, 8.373, "small", "r"], ["Surigao", 125.495, 9.784, "small", "r"],
+      ["Butuan", 125.541, 8.947, "small", "l"], ["General Santos", 125.172, 6.113, "small", "l"], ["Batangas", 121.06, 13.757, "small", "l"],
+      ["Bacolod", 122.95, 10.677, "small", "r"], ["Dumaguete", 123.305, 9.307, "small", "r"], ["Dagupan", 120.34, 16.043, "small", "l"],
+      ["Catarman", 124.638, 12.499, "small", "r"], ["Sibuyan", 122.57, 12.41, "small", "water"],
+      ["Mayon", 123.685, 13.257, "local", "l"], ["Gubat", 124.123, 12.918, "local", "r"], ["Sorsogon", 124.006, 12.974, "local", "l"],
+      ["Tolosa", 125.036, 11.063, "local", "l"], ["Dulag", 125.032, 10.953, "local", "r"], ["Ormoc", 124.607, 11.006, "local", "l"],
+      ["Baggao", 121.774, 17.935, "local", "l"], ["Infanta", 121.649, 14.742, "local", "r"], ["Lucena", 121.617, 13.931, "local", "l"],
+      ["Romblon", 122.27, 12.578, "local", "l"], ["Tandag", 126.199, 9.078, "local", "r"], ["Vigan", 120.387, 17.575, "local", "l"]
+    ]
+  }
+};
+const label = ([t, lon, lat, tier, side, all]) => {
+  const caps = !side, space = tier === "sea" ? 3.5 : tier === "home" ? 3.1 : caps ? 2 : 0;
+  return { t, lon, lat, tier, side, all, w: t.length * (6.75 + space) + (tier === "home" ? 4 : 0) };
+};
+/* one object per region: the page's settings above plus the data */
+const REGIONS = D.regions.map(d => {
+  const ui = UI[d.id];
+  return Object.assign({}, ui, { id: d.id, default: d.default, storms: d.storms, land: fixWinding(d.land), home: fixWinding(d.home),
+                                 labels: ui.labels.map(label), models: null });
+});
+const regionOf = id => REGIONS.find(r => r.storms.some(s => s.id === id));
+let R = null;                                                       // the region on show
+
+/* ------------------------------------------------ region switch ---- */
+const regionTabs = REGIONS.map(r => {
+  const b = el("button", "region");
+  b.type = "button";
+  b.append(el("span", "rg-n", r.name), el("span", "rg-me", r.me), el("span", "rg-s", r.sea));
+  b.lastChild.appendChild(el("span", "rg-c", ` · ${r.storms.length} storms`));
+  b.addEventListener("click", () => { if (r === R) return; load(r.default); location.hash = r.id; });
+  $("regions").appendChild(b);
+  return b;
+});
+
+/* --------------------------------------------------------- picker ---- */
+const picker = $("picker"), TW = 46, TH = 52;
+const thumbLand = d3.select(document.body).append("svg").attr("width", 0).attr("height", 0).attr("aria-hidden", "true").style("position", "absolute")
+  .append("symbol").attr("id", "thumb-land").attr("viewBox", `0 0 ${TW} ${TH}`);
+let tabs = [];
+function drawPicker() {
+  const thumbProj = d3.geoMercator().fitExtent([[2, 2], [TW - 2, TH - 2]], R.thumb), path = d3.geoPath(thumbProj).digits(1);
+  thumbLand.selectAll("path").data([R.land, R.home]).join("path").attr("d", g => path(g));
+  picker.replaceChildren();
+  picker.style.setProperty("--n", R.models.length);
+  tabs = R.models.map(m => {
+    const b = el("button", "tab");
+    b.type = "button";
+    const svg = d3.select(b).append("svg").attr("class", "thumb").attr("viewBox", `0 0 ${TW} ${TH}`).attr("aria-hidden", "true");
+    svg.append("use").attr("href", "#thumb-land").attr("width", TW).attr("height", TH);
+    const pts = m.P.map(p => thumbProj([p.lon, p.lat]).map(v => +v.toFixed(1)));
+    svg.append("path").attr("class", "t-line").attr("d", "M" + pts.join("L"));
+    if (m.LF) { const [x, y] = thumbProj([m.LF.lon, m.LF.lat]); svg.append("rect").attr("class", "t-lf").attr("x", x - 2.5).attr("y", y - 2.5).attr("width", 5).attr("height", 5); }
+    const words = el("span", "tab-w");
+    words.append(el("span", "tab-n", m.S.title), el("span", "tab-s", m.S.tag), el("span", "tab-s", `${KMH(m.P[m.peakI].wind)} km/h`));
+    b.appendChild(words);
+    b.addEventListener("click", () => pick(m.S.id));
+    picker.appendChild(b);
+    return b;
+  });
+}
+
+/* ------------------------------------------------------ map layers ---- */
+const svg = d3.select(mapEl).append("svg").attr("role", "img");
+const pat = svg.append("defs").append("pattern").attr("id", "dither").attr("patternUnits", "userSpaceOnUse").attr("width", 6).attr("height", 6);
+pat.append("rect").attr("class", "dither-bg").attr("width", 6).attr("height", 6);
+pat.append("circle").attr("class", "dither-dot").attr("cx", 3).attr("cy", 3).attr("r", 1.3);
+const ocean = svg.append("rect").attr("class", "ocean");
+const gZoom = svg.append("g");
+const gridMajor = gZoom.append("path").attr("class", "grid");
+const gridMinor = gZoom.append("path").attr("class", "grid grid-minor");
+const landP = gZoom.append("path").attr("class", "land");
+const homeP = gZoom.append("path").attr("class", "home-area");
+const gTrack = gZoom.append("g");
+const gScreen = svg.append("g");
+const gGridLabels = gScreen.append("g").attr("class", "grid-labels");
+const gObs = gScreen.append("g");
+const gLabels = gScreen.append("g");
+const gMarks = gScreen.append("g");
+
+let labelSel = gLabels.selectAll("g");
+function drawLabels(list) {
+  gLabels.selectAll("*").remove();
+  labelSel = gLabels.selectAll("g").data(list).join("g").attr("class", d => `lb lb-${d.tier}${d.side === "water" ? " lb-water" : ""}`).style("opacity", 0);
+  labelSel.filter(d => d.side === "l" || d.side === "r").append("rect").attr("class", "lb-dot").attr("x", -2.5).attr("y", -2.5).attr("width", 5).attr("height", 5);
+  labelSel.append("text").attr("y", 4).attr("x", d => d.side === "l" ? -8 : d.side === "r" ? 8 : 0)
+    .attr("text-anchor", d => d.side === "l" ? "end" : d.side === "r" ? "start" : "middle").text(d => d.t);
+}
+
+function marker(cls) {
+  const g = gMarks.append("g").attr("class", "mk " + cls).style("display", "none");
+  const text = g.append("text");
+  return { g, text, a: text.append("tspan"), b: text.append("tspan").attr("class", "sub"), on: false, w: 0,
+    say(one, two) { this.a.text(one); this.b.text(two); this.w = Math.max(one.length * 7.4, two.length * 6.6); } };
+}
+const pk = marker("mk-pk"), lf = marker("mk-lf"), end = marker("mk-end");
+pk.g.insert("rect", "text").attr("x", -4.5).attr("y", -4.5).attr("width", 9).attr("height", 9).attr("transform", "rotate(45)");
+const lfPulse = lf.g.insert("circle", "text").attr("class", "lf-pulse").attr("r", 7);
+lf.g.insert("circle", "text").attr("class", "ring").attr("r", 7);
+lf.g.insert("path", "text").attr("class", "hair").attr("d", "M-13,0H-9M9,0H13M0,-13V-9M0,9V13");
+end.g.insert("path", "text").attr("d", "M-5,-5L5,5M5,-5L-5,5");
+
+const canvas = d3.select(mapEl).append("canvas").attr("aria-hidden", "true").node();
+const ctx = canvas.getContext("2d");
+
+/* ---------------------------------------------------------- state ---- */
+let M = null, W = 0, H = 0, DPR = 1, proj = null, ppd = 1, xy = [], mids = [], fullD = [], T = d3.zoomIdentity;
+let segs = [], segState = [], obsSel = gObs.selectAll("rect"), evButtons = [];
+let t = 0, cur = null, brk = 0, rot = 0, prevT = 0;
+let playing = false, follow = false, flying = false, dirty = true, speedI = 0;
+const SPEEDS = [1, 2, 4], SEC_PER_STEP = 0.32;
+
+const zoom = d3.zoom().scaleExtent([1, 16]).on("zoom", ev => {
+  T = ev.transform;
+  gZoom.attr("transform", T);
+  const se = ev.sourceEvent;
+  if (follow && se && (se.type === "mousemove" || se.type === "touchmove" || se.type === "pointermove")) setFollow(false);
+  updateScreen();
+});
+svg.call(zoom);
+
+function layout() {
+  const r = mapEl.getBoundingClientRect();
+  if (r.width < 50 || r.height < 50) return;
+  W = r.width; H = r.height;
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  ocean.attr("width", W).attr("height", H);
+  proj = d3.geoMercator().fitExtent([[18, 18], [W - 18, H - 30]], R.view(W));
+  ppd = proj([91, 0])[0] - proj([90, 0])[0];
+  const path = d3.geoPath(proj), ext = [[R.grid[0], R.grid[1]], [R.grid[2] + 0.001, R.grid[3] + 0.001]];
+  gridMajor.attr("d", path(d3.geoGraticule().extent(ext).step([5, 5])()));
+  gridMinor.attr("d", path(d3.geoGraticule().extent(ext).step([1, 1])()));
+  landP.attr("d", path(R.land));
+  homeP.attr("d", path(R.home));
+  const a = proj(R.limit[0]), b = proj(R.limit[1]);
+  zoom.extent([[0, 0], [W, H]]).translateExtent([[a[0], b[1]], [b[0], a[1]]]);
+  projectTrack();
+  svg.call(zoom.transform, d3.zoomIdentity);
+  dirty = true;
+}
+
+function projectTrack() {
+  xy = M.P.map(p => proj([p.lon, p.lat]));
+  mids = d3.range(M.LAST).flatMap(i => [xy[i], [(xy[i][0] + xy[i + 1][0]) / 2, (xy[i][1] + xy[i + 1][1]) / 2]]).concat([xy[M.LAST]]);
+  fullD = d3.range(M.LAST).map(i => `M${xy[i]}L${xy[i + 1]}`);
+  segState.fill(-1);
+  /* a storm that forms outside the map starts its replay as it comes into view */
+  const i = xy.findIndex(p => p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H);
+  M.entry = Math.max(0, i);
+}
+
+/* ------------------------------------------- things that move with zoom ---- */
+const hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+const SIDES = [[20, 16, 1], [20, -20, 1], [-20, 16, -1], [-20, -20, -1]];
+
+function updateScreen() {
+  if (!proj || !M) return;
+  const k = T.k, V = Math.min(W, H) / (ppd * k), X = p => T.applyX(p[0]), Y = p => T.applyY(p[1]);
+  gridMinor.style("display", V < 10 ? null : "none");
+  pat.attr("patternTransform", `scale(${1 / k})`);
+  $("zoom-read").textContent = `×${k.toFixed(1)}`;
+
+  const step = V < 10 ? 1 : 5, items = [];
+  for (let lo = R.grid[0]; lo <= R.grid[2]; lo += step) {
+    const x = X(proj([lo, 0])); if (x > 44 && x < W - 30) items.push({ id: "x" + lo, x, y: H - 9, t: `${lo}°E`, a: "middle" });
+  }
+  for (let la = R.grid[1]; la <= R.grid[3]; la += step) {
+    const y = Y(proj([R.grid[0], la])); if (y > 22 && y < H - 28) items.push({ id: "y" + la, x: 9, y: y + 3.5, t: `${Math.abs(la)}°${la >= 0 ? "N" : "S"}`, a: "start" });
+  }
+  gGridLabels.selectAll("text").data(items, d => d.id).join("text")
+    .attr("x", d => d.x).attr("y", d => d.y).attr("text-anchor", d => d.a).text(d => d.t);
+
+  obsSel.attr("transform", i => `translate(${X(xy[i])},${Y(xy[i])})`);
+
+  /* marker captions: take the side that covers the least track, and never each other */
+  const tr = $("tools").getBoundingClientRect(), mr = mapEl.getBoundingClientRect();
+  const taken = [[tr.left - mr.left, tr.top - mr.top, tr.right - mr.left, tr.bottom - mr.top]];
+  const pts = mids.map(p => [X(p), Y(p)]);
+  const spots = [
+    M.LF && [lf, proj([M.LF.lon, M.LF.lat]), true],
+    M.peakI >= 0 && [pk, xy[M.peakI], false],
+    [end, xy[M.LAST], false]
+  ].filter(Boolean);
+  spots.forEach(s => { const x = X(s[1]), y = Y(s[1]); if (s[0].on) taken.push([x - 8, y - 8, x + 8, y + 8]); });
+  spots.forEach(([m, p, must]) => {
+    const x = X(p), y = Y(p);
+    m.g.attr("transform", `translate(${x},${y})`);
+    if (!m.on) return;
+    if (x < 0 || x > W || y < 0 || y > H) { m.text.style("display", "none"); return; }   // its point is off the map
+    let best = null;
+    SIDES.forEach(([dx, dy, dir]) => {
+      let x0 = dir > 0 ? x + dx : x + dx - m.w;
+      const want = x0;
+      if (x >= 0 && x <= W) x0 = Math.max(6, Math.min(W - 6 - m.w, x0));                 // slide it back inside the frame
+      const box = [x0, y + dy - 11, x0 + m.w, y + dy + 16];
+      const clash = taken.some(b => hits(box, b));
+      const out = box[0] < 0 || box[2] > W || box[1] < 0 || box[3] > H;
+      const cost = pts.filter(q => q[0] > box[0] - 3 && q[0] < box[2] + 3 && q[1] > box[1] - 3 && q[1] < box[3] + 3).length + (clash ? 40 : 0) + (out ? 25 : 0) + Math.abs(x0 - want) / 20;
+      if (!best || cost < best.cost) best = { cost, box, dy, clash, end: dir < 0 && x0 === want };
+    });
+    const show = must || !best.clash;
+    m.text.style("display", show ? null : "none");
+    if (!show) return;
+    const tx = (best.end ? best.box[2] : best.box[0]) - x;
+    m.text.attr("text-anchor", best.end ? "end" : "start");
+    m.a.attr("x", tx).attr("y", best.dy);
+    m.b.attr("x", tx).attr("y", best.dy + 12);
+    taken.push(best.box);
+  });
+  labelSel.each(function (d) {
+    const op = TIERS[d.tier](V);
+    const free = op > 0 && (d.spots || [[d.lon, d.lat]]).some(spot => {
+      const p = proj(spot), x = X(p), y = Y(p);
+      const x0 = d.side === "l" ? x - 8 - d.w : d.side === "r" ? x - 4 : x - d.w / 2;
+      const x1 = d.side === "l" ? x + 4 : d.side === "r" ? x + 8 + d.w : x + d.w / 2;
+      const box = [x0 - 2, y - 7, x1 + 2, y + 7];
+      const cut = box[0] < 2 || box[2] > W - 2 || box[1] < 2 || box[3] > H - 2;      // never half a name at the edge
+      if (cut || taken.some(b => hits(box, b))) return false;
+      taken.push(box);
+      d.at = spot;
+      return true;
+    });
+    const q = proj(d.at || [d.lon, d.lat]);                       // a name that is fading out still travels with the map
+    this.setAttribute("transform", `translate(${X(q)},${Y(q)})`);
+    this.style.opacity = free ? op : 0;
+  });
+
+  gGridLabels.selectAll("text").style("display", d => {
+    const x0 = d.a === "middle" ? d.x - 18 : d.x;
+    return taken.some(b => hits([x0, d.y - 10, x0 + 36, d.y + 3], b)) ? "none" : null;
+  });
+}
+
+function centerOn(p, k, dur) {
+  const tr = d3.zoomIdentity.translate(W / 2 - k * p[0], H / 2 - k * p[1]).scale(k);
+  if (dur && !REDUCED) {
+    flying = true;
+    svg.transition().duration(dur).ease(d3.easeCubicInOut).call(zoom.transform, tr).on("end interrupt", () => { flying = false; });
+  } else svg.call(zoom.transform, tr);
+}
+
+/* ------------------------------------------------- one-time panels ---- */
+let legendRows = [];
+const BAR_MAX = 280;
+const ro = {
+  code: $("ro-code"), gname: $("ro-gname"), wind: $("ro-wind"), kt: $("ro-kt"), pres: $("ro-pres"), pos: $("ro-pos"),
+  land: $("ro-land"), age: $("ro-age"), flag: $("ro-flag"), wb: $("wb-fill"), stTime: $("st-time"), stPos: $("st-pos")
+};
+const scrub = $("scrub");
+
+/* ------------------------------------------------- change region ---- */
+function setRegion(region) {
+  R = region; A = AGENCY[R.agency]; Z = ZONES[R.zone];
+  if (!R.models) R.models = R.storms.map(buildModel);
+  regionTabs.forEach((b, i) => b.setAttribute("aria-pressed", String(REGIONS[i] === R)));
+  drawPicker();
+  drawLabels(R.labels);
+
+  const words = {
+    "st-sea": ` · ${R.sea}`, "eb-region": R.name, "z-home": R.name, "z-all": R.whole, "log-tz": Z.abbr, "wb-text": A.bar, "lg-agency": A.name, "lg-agency2": A.name,
+    "src-file": A.file, "src-agency": A.full, "src-units": `${A.name} ${A.mean}`, "src-tz": Z.long, "src-tail-a": A.name,
+    "src-lfhow": R.agency === "jma"
+      ? "Estimated where the track first crosses the coast of the Philippines drawn on this map, leaving out small islands. Later crossings are in the event log."
+      : "Estimated where the track crosses the coastline drawn on this map."
+  };
+  Object.keys(words).forEach(id => { $(id).textContent = words[id]; });
+  $("lg-jma").hidden = R.agency !== "jma";
+
+  $("legend").replaceChildren();
+  legendRows = A.grades.map(g => {
+    const li = el("li", "lg");
+    li.innerHTML = `<svg width="30" height="10" aria-hidden="true"><line x1="4" y1="5" x2="26" y2="5" stroke-linecap="round" class="g-${g.key}" stroke-width="${lineWidth(g.kt + 4).toFixed(1)}"/></svg>`;
+    li.append(el("b", "", g.code), el("span", "", g.short), el("span", "kmh", g.kmh));
+    $("legend").appendChild(li);
+    return li;
+  });
+  ro.wb.parentNode.querySelectorAll(".th").forEach(e => e.remove());
+  A.grades.forEach(g => { const s = el("span", "th"); s.style.left = (KMH(g.kt) / BAR_MAX * 100) + "%"; ro.wb.parentNode.appendChild(s); });
+}
+
+/* --------------------------------------------------- load a storm ---- */
+function load(id, at) {
+  const region = regionOf(id) || regionOf(id = D.default), moved = region !== R;
+  if (moved) setRegion(region);
+  M = R.models.find(m => m.S.id === id);
+  const { S, P, LAST, LF, peakI, presI, events } = M;
+  playing = false; follow = false; flying = false;
+  syncButtons();
+  tabs.forEach((b, i) => b.setAttribute("aria-pressed", String(R.models[i] === M)));
+
+  /* heading and key figures */
+  $("storm-name").textContent = S.title;
+  $("storm-year").textContent = S.tag;
+  $("st-name").textContent = M.full;
+  $("dek").textContent = S.intro || "";
+  const fig = (fid, big, small) => { const e = $(fid); e.textContent = big; e.appendChild(el("small", "", small)); };
+  fig("fig-peak", `${KMH(P[peakI].wind)} km/h`, `${P[peakI].wind} kt · ${fmtShort(P[peakI].ms)} ${Z.abbr}`);
+  fig("fig-pres", `${P[presI].pres} hPa`, `${fmtShort(P[presI].ms)} ${Z.abbr}`);
+  if (LF) fig("fig-lf", fmtClock(Date.parse(LF.time)), `${fmtDay(Date.parse(LF.time))} · near ${LF.near}${S.official_short ? ` · ${S.official_short}` : ""}`);
+  else fig("fig-lf", "None", "Weakened at sea");
+  fig("fig-dist", `${(Math.round(M.km / 10) * 10).toLocaleString("en-IN")} km`, `${Math.floor(M.hours / 24)} days ${M.hours % 24} h · ${P.length} positions`);
+  $("src-sid").textContent = S.sid;
+  $("src-final").hidden = S.track === "bulletins";
+  $("src-bull").hidden = S.track !== "bulletins";
+  $("src-prov").hidden = S.track !== "provisional";
+  $("src-lf").textContent = S.official_landfall ? ` ${S.official_landfall}.` : "";
+  $("src-tail").hidden = !(S.tail_hours > 0);
+  $("src-tail-h").textContent = S.tail_hours;
+  $("lg-old").hidden = !S.regraded;
+  $("mem-text").textContent = MEMORIES[S.id] || "";
+  $("mem").hidden = !MEMORIES[S.id];
+  const lead = S.label[0].toUpperCase() + S.label.slice(1);
+  svg.attr("aria-label", `Map of the ${R.sea} with the track of ${M.full}. ${lead} was first recorded at ${P[0].lat.toFixed(1)}°N, peaked at ${KMH(P[peakI].wind)} km/h on ${fmtLong(P[peakI].ms)}`
+    + (LF ? `, made landfall near ${LF.near}, ${LF.region}, at ${fmtClock(Date.parse(LF.time))} on ${fmtLong(Date.parse(LF.time))} with winds of ${KMH(LF.wind)} km/h` : "")
+    + `, and its track ends${S.end.region ? " over " + S.end.region : ""}. The timeline below replays it, and the readout gives the values at each moment.`);
+
+  /* track, observed positions, markers */
+  gTrack.selectAll("*").remove();
+  segs = d3.range(LAST).map(i => {
+    const a = P[i].eff, b = P[i + 1].eff, w = a == null ? 0 : b == null ? a : (a + b) / 2;
+    return gTrack.append("path").attr("class", `seg g-${keyOf(P[i].grade)}${P[i].grade ? "" : " seg-pre"}`)
+      .attr("stroke-width", lineWidth(w).toFixed(2)).style("display", "none").node();
+  });
+  segState = new Array(LAST).fill(-1);
+  gObs.selectAll("*").remove();
+  obsSel = gObs.selectAll("rect").data(P.map((p, i) => p.obs ? i : -1).filter(i => i >= 0)).join("rect")
+    .attr("class", i => `ob g-${keyOf(P[i].grade)}`).attr("x", -3).attr("y", -3).attr("width", 6).attr("height", 6)
+    .on("click", (e, i) => { e.stopPropagation(); jumpTo(i, 0); });
+  obsSel.append("title").text(i => `${fmtDay(P[i].ms)} ${fmtClock(P[i].ms)} · ${P[i].wind != null ? KMH(P[i].wind) + " km/h" : `no ${A.name} wind`}`);
+  pk.say("PEAK", `${KMH(P[peakI].wind)} km/h`);
+  if (LF) lf.say("LANDFALL", `${fmtClock(Date.parse(LF.time))} · ${fmtDay(Date.parse(LF.time))}`);
+  end.say("TRACK ENDS", fmtClock(P[LAST].ms));
+  [pk, lf, end].forEach(m => { m.on = false; m.g.style("display", "none"); });
+  lfPulse.node().classList.remove("go");
+
+  /* event log */
+  $("log").replaceChildren();
+  evButtons = events.map(ev => {
+    const li = el("li"), b = el("button", "ev" + (ev.kind ? " " + ev.kind : ""));
+    b.type = "button";
+    b.append(el("span", "ev-time", fmtShort(ev.ms)), el("span", "ev-title", ev.title), el("span", "ev-sub", ev.sub));
+    b.addEventListener("click", () => jumpTo(ev.at + (Number.isInteger(ev.at) ? 0 : 0.001), ev.zoom || 4.5));
+    li.appendChild(b); $("log").appendChild(li);
+    return b;
+  });
+
+  /* timeline ticks and marks */
+  scrub.max = String(LAST);
+  const ticks = $("ticks"), marks = $("marks"), day = 86400000, span = P[LAST].ms - P[0].ms;
+  ticks.replaceChildren(); marks.replaceChildren();
+  let month = null;
+  const every = span > 12 * day ? 2 : 1;                             // long-lived storms get a label every other day
+  for (let ms = Math.ceil((P[0].ms + Z.ms) / day) * day - Z.ms, n = 0; ms <= P[LAST].ms; ms += day * every, n++) {
+    const x = localParts(ms), e = el("span", "tick" + (n % 2 ? " minor" : ""), x.m !== month ? `${x.d} ${x.m}` : String(x.d));
+    e.style.left = ((ms - P[0].ms) / span * 100).toFixed(3) + "%";
+    month = x.m; ticks.appendChild(e);
+  }
+  events.filter(e => e.kind && e.kind !== "end").forEach(e => {
+    const m = el("span", "mark " + e.kind); m.style.left = (e.at / LAST * 100).toFixed(3) + "%"; m.title = e.title; marks.appendChild(m);
+  });
+
+  /* a sea's name moves to the first of its spots that this storm's track leaves free */
+  const room = ([lon, lat]) => d3.min(P, p => Math.hypot(Math.max(0, Math.abs(p.lon - lon) - 4), p.lat - lat));
+  R.labels.forEach(l => { l.at = null; if (l.all) l.spots = l.all.filter(s => room(s) > 0.6); });
+  t = at == null ? M.opening : clamp(at, 0, LAST);
+  prevT = t; cur = sampleOf(P, t);
+  if (proj) { svg.interrupt(); if (moved) layout(); else { projectTrack(); svg.call(zoom.transform, d3.zoomIdentity); } }
+  dirty = true;
+}
+
+function pick(id) {
+  load(id, REDUCED ? null : 0);
+  if (!REDUCED) t = prevT = M.entry;
+  if (location.hash !== "#" + id) location.hash = id;
+  const r = $("map-card").getBoundingClientRect();
+  if (r.bottom > innerHeight + r.height * 0.15 || r.top < 0) $("chooser").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+  if (!REDUCED) setPlaying(true);
+}
+
+/* -------------------------------------------------------- render ---- */
+function render() {
+  if (!proj) return;
+  const { P, LAST, LF, peakI, firstGraded, fade, events } = M;
+  cur = sampleOf(P, t);
+  const head = proj([cur.lon, cur.lat]), fi = Math.min(Math.floor(t), LAST - 1);
+  for (let i = 0; i < LAST; i++) {
+    const s = segs[i];
+    if (i < fi) {
+      if (segState[i] !== 1) { s.setAttribute("d", fullD[i]); s.style.display = ""; segState[i] = 1; }
+    } else if (i === fi && t > i) {
+      s.setAttribute("d", `M${xy[i]}L${head}`); s.style.display = ""; segState[i] = 2;
+    } else if (segState[i] !== 0) { s.style.display = "none"; segState[i] = 0; }
+  }
+  obsSel.style("display", i => (i <= t + 1e-6 ? null : "none"));
+
+  const ended = t >= LAST - 1e-6, overLand = M.over(t);
+  if (t > fade.from) {
+    const w = cur.eff == null ? 18 : cur.eff;
+    brk = ended ? 1 : clamp(fade.step + (1 - fade.step) * (fade.wind - w) / Math.max(1, fade.wind - 18), 0, 1);
+  } else brk = 0;
+
+  let changed = false;
+  [[pk, peakI >= 0 && t >= peakI], [lf, !!LF && t >= LF.index], [end, ended]].forEach(([m, on]) => {
+    if (m.on !== on) { m.on = on; m.g.style("display", on ? null : "none"); changed = true; }
+  });
+  if (changed) updateScreen();
+  if (LF && playing && prevT < LF.index && t >= LF.index) {
+    const n = lfPulse.node(); n.classList.remove("go"); void n.getBoundingClientRect(); n.classList.add("go");
+  }
+
+  const g = gradeOf(cur.grade);
+  ro.code.textContent = g ? g.code : "—";
+  ro.code.classList.toggle("hot", !!g && !!g.hot);
+  ro.gname.textContent = g ? g.name : `Disturbance · not yet tracked by ${A.name}`;
+  ro.wind.textContent = cur.wind != null ? KMH(cur.wind) : "—";
+  ro.kt.textContent = cur.wind != null ? `${Math.round(cur.wind)} kt · ${A.name} ${A.mean} sustained` : g ? A.noWind : `No ${A.name} estimate at this stage`;
+  ro.wb.style.width = cur.wind != null ? clamp(cur.wind * 1.852 / BAR_MAX * 100, 0, 100) + "%" : "0%";
+  ro.wb.style.setProperty("--wb", `var(--g-${keyOf(cur.grade)})`);
+  ro.pres.textContent = cur.pres != null ? `${Math.round(cur.pres)} hPa` : "—";
+  ro.pos.textContent = ro.stPos.textContent = fmtPos(cur.lat, cur.lon);
+  ro.land.textContent = overLand ? "Over land" : (cur.d2l != null ? `${Math.round(cur.d2l)} km` : "—");
+  const h = Math.floor((cur.ms - P[0].ms) / 3600000);
+  ro.age.textContent = `T+${Math.floor(h / 24)}d ${pad(h % 24)}h`;
+  ro.flag.textContent = ended ? "Track ends" : t < firstGraded ? "Disturbance" : overLand ? "Over land" : "At sea";
+  ro.flag.className = "flag" + (ended ? " end" : overLand ? " land" : "");
+  ro.stTime.textContent = `${fmtDay(cur.ms)} · ${fmtClock(cur.ms)}`;
+
+  const gi = g ? A.grades.indexOf(g) : -1;
+  legendRows.forEach((li, i) => li.classList.toggle("on", i === gi));
+  let now = -1;
+  events.forEach((ev, i) => { const done = ev.at <= t + 1e-6; evButtons[i].classList.toggle("done", done); if (done) now = i; });
+  evButtons.forEach((b, i) => b.classList.toggle("now", i === now));
+
+  if (Math.abs(+scrub.value - t) > 0.004) scrub.value = String(t);
+  scrub.style.setProperty("--pct", (t / LAST * 100).toFixed(2) + "%");
+  scrub.setAttribute("aria-valuetext", `${fmtDay(cur.ms)} ${fmtClock(cur.ms)}, ${g ? g.name : "disturbance"}${cur.wind != null ? ", " + KMH(cur.wind) + " km/h" : ""}`);
+
+  if (follow && !flying) centerOn(head, T.k, 0);
+  prevT = t;
+}
+
+/* ---------------------------------------------------- storm glyph ---- */
+const C = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  ["g-none", "g-d", "g-dd", "g-cs", "g-scs", "g-vscs", "g-escs", "g-sucs", "ink"].forEach(k => { C[k] = cs.getPropertyValue("--" + k).trim(); });
+}
+readColors();
+
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function drawStorm() {
+  if (!proj || !cur) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const p = proj([cur.lon, cur.lat]), x = T.applyX(p[0]), y = T.applyY(p[1]);
+  if (x < -80 || y < -80 || x > W + 80 || y > H + 80) return;
+  const zf = Math.min(1.7, 0.9 + 0.1 * T.k), w = cur.eff, b = brk, arms = 3, dots = 22;
+  const R = (13 + 27 * (w == null ? 0.05 : clamp((w - 15) / 100, 0, 1.25))) * zf;
+  const col = C["g-" + keyOf(cur.grade)] || C.ink;
+  ctx.fillStyle = col;
+  for (let a = 0; a < arms; a++) {
+    for (let j = 0; j < dots; j++) {
+      const u = j / (dots - 1), h1 = hash(a * 97 + j * 13), h2 = hash(a * 31 + j * 71 + 7);
+      if (h1 < b * 0.88) continue;                                 // arms lose dots as it breaks up
+      const rad = R * (0.24 + 0.76 * u) * (1 + b * 0.75 * u) + (h2 - 0.5) * b * R * 0.7;
+      const ang = rot + a * (2 * Math.PI / arms) + u * 2.4 * (1 - 0.5 * b) + (h1 - 0.5) * b * 0.9;
+      ctx.globalAlpha = (1 - 0.35 * u) * (1 - 0.72 * b) * (w == null ? 0.7 : 1);
+      ctx.beginPath();
+      ctx.arc(x + rad * Math.cos(ang), y + rad * Math.sin(ang), Math.max(0.6, (2.9 - 1.8 * u) * zf * (1 - 0.35 * b)), 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+  if (w != null && w >= 64 && b < 0.45) {                          // an eye shows from very severe upward
+    ctx.globalAlpha = 1 - b * 2;
+    ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, R * 0.16, 0, 2 * Math.PI); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(x - 2.5, y - 2.5, 5, 5);
+}
+
+/* ------------------------------------------------------ controls ---- */
+function syncButtons() {
+  $("play").setAttribute("aria-pressed", String(playing));
+  $("play").textContent = playing ? "❚❚ Pause" : "▶ Play";
+  $("follow").setAttribute("aria-pressed", String(follow));
+}
+function setPlaying(on) {
+  if (on && t >= M.LAST - 1e-6) t = M.entry;
+  playing = on; dirty = true;
+  syncButtons();
+}
+function setFollow(on) {
+  follow = on;
+  syncButtons();
+  if (on && proj) centerOn(proj([cur.lon, cur.lat]), Math.max(T.k, 3.5), 650);
+}
+function jumpTo(at, k) {
+  setPlaying(false);
+  t = clamp(at, 0, M.LAST);
+  render();
+  if (k && proj) centerOn(proj([cur.lon, cur.lat]), Math.max(T.k, k), 750);
+}
+$("play").addEventListener("click", () => setPlaying(!playing));
+$("restart").addEventListener("click", () => { t = M.entry; setPlaying(true); });
+$("speed").addEventListener("click", () => { speedI = (speedI + 1) % SPEEDS.length; $("speed-v").textContent = SPEEDS[speedI] + "×"; });
+$("follow").addEventListener("click", () => setFollow(!follow));
+$("zin").addEventListener("click", () => svg.transition().duration(REDUCED ? 0 : 280).call(zoom.scaleBy, 1.7));
+$("zout").addEventListener("click", () => svg.transition().duration(REDUCED ? 0 : 280).call(zoom.scaleBy, 1 / 1.7));
+$("z-all").addEventListener("click", () => { setFollow(false); centerOn([W / 2, H / 2], 1, 650); });
+$("z-home").addEventListener("click", () => {
+  setFollow(false);
+  const [[x0, y0], [x1, y1]] = d3.geoPath(proj).bounds(R.focus || R.home);
+  centerOn([(x0 + x1) / 2, (y0 + y1) / 2], clamp(0.8 / Math.max((x1 - x0) / W, (y1 - y0) / H), 1, 16), 750);
+});
+scrub.addEventListener("input", () => { if (playing) setPlaying(false); t = +scrub.value; dirty = true; });
+scrub.addEventListener("keydown", e => {
+  const steps = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 8, PageDown: -8, Home: -1e4, End: 1e4 };
+  if (!(e.key in steps)) return;
+  e.preventDefault();
+  if (playing) setPlaying(false);
+  t = clamp(Math.round(t) + steps[e.key], 0, M.LAST); dirty = true;
+});
+/* the address can name a storm (#fani-2019) or a region (#mumbai) */
+const stormAt = hash => regionOf(hash) ? hash : (REGIONS.find(r => r.id === hash) || {}).default;
+addEventListener("hashchange", () => {
+  const id = stormAt(location.hash.slice(1));
+  if (id && id !== M.S.id) load(id);
+});
+
+/* --------------------------------------------------------- loop ---- */
+let lastNow = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000)); lastNow = now;
+  if (playing) {
+    t = Math.min(M.LAST, t + dt * SPEEDS[speedI] / SEC_PER_STEP);
+    if (t >= M.LAST) { playing = false; syncButtons(); }
+    dirty = true;
+  }
+  if (dirty) { render(); dirty = false; }
+  if (!REDUCED) {
+    const w = cur.eff == null ? 15 : cur.eff;
+    rot -= (0.45 + 2.3 * clamp(w / 115, 0, 1.25)) * (1 - 0.65 * brk) * dt;   // counter-clockwise, as in the northern hemisphere
+  }
+  drawStorm();
+  requestAnimationFrame(frame);
+}
+
+function start(saved) {
+  const from = stormAt(location.hash.slice(1));
+  if (saved && regionOf(saved.id)) load(saved.id, typeof saved.t === "number" ? saved.t : null);
+  else load(from || D.default);
+  layout();
+  new ResizeObserver(() => { const r = mapEl.getBoundingClientRect(); if (Math.abs(r.width - W) > 1 || Math.abs(r.height - H) > 1) layout(); }).observe(mapEl);
+  requestAnimationFrame(frame);
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ id: M.S.id, t }));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
