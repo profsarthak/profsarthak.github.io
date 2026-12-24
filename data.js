@@ -82,6 +82,22 @@ window.SITE = {
       pull: 'If the balances don’t reconcile to the paisa, nothing gets written.',
     },
     {
+      id: 'model-cabinet', cat: 'SIMULATION', ic: 'waypoints', t: 'Model Cabinet',
+      d: 'Simulations of social systems. Each model is one run seen three ways: as feedback loops, as a network and as agents.',
+      s: [['3', 'views', 'o'], ['10,000', 'agents'], ['R', 'in-browser']],
+      meta: [['Status', 'One model live · Wright and Minsky next'], ['First model', 'Threshold cascades, after Watts (2002)'], ['Methods', 'Systems thinking · network analysis · agent-based modelling'], ['Stack', 'R, through webR · JavaScript'], ['Licence', 'Code MIT · text and design CC BY 4.0'], ['Host', 'GitHub Pages']],
+      links: [
+        { t: 'Open the cabinet', u: 'https://profsarthak.github.io/model-cabinet/', d: 'The live site. Every run has its own link.' },
+        { t: 'Threshold cascades', u: 'https://profsarthak.github.io/model-cabinet/threshold-cascades/', d: 'The first model. Press play, then change how many ties people have.' },
+        { t: 'Repository', u: 'https://github.com/profsarthak/model-cabinet', d: 'The published site, with the R code the models run on.' },
+      ],
+      body: [
+        'Why does one idea take over a whole network while another dies after three people? Model Cabinet is a set of simulations for questions like that. Each model is one run seen three ways: the feedback loops that drive it, the network it spreads through, and the agents whose rules produce it. Change a parameter and all three respond.',
+        'The first model re-creates Duncan Watts’s 2002 paper on threshold cascades, in which people adopt something once enough of their neighbours have. I checked my version against his published figures. The point where extra ties stop cascades from spreading lands 0.04 ties per person from his, on average. One of his results doesn’t match mine, and the page says so.',
+        'It’s written in R and runs entirely in the browser through webR, with no server and no accounts. You can compare two runs, repeat one over many random seeds, upload a network of your own (it never leaves your device), and export a run as an R script that reproduces it. Each parameter shows where its value comes from, and the page says where the model misleads.',
+      ],
+    },
+    {
       // The id is part of the card's address, so it keeps its first name: links to #/projects/odisha-cyclones still work.
       id: 'odisha-cyclones', cat: 'VISUALISATION', ic: 'cloud-rain-wind', t: 'Cyclone Tracker',
       d: 'Cyclones and typhoons around three places from my life — Mumbai, the Philippines and Odisha — replayed on a map.',
@@ -314,6 +330,7 @@ window.SITE = {
     { yr: '2026', t: 'exploring-benign-masochism-on-steam', org: 'R pipeline for an empirical study of why survival-crafting games, and their releases, are booming. Pre-data; literature first pass done, pre-registration next.', ext: '★ 0', u: 'https://github.com/profsarthak/exploring-benign-masochism-on-steam' },
     { yr: '2026', t: 'personal-finance-briefs', org: 'Personal Financier, forkable: R + DuckDB. Reconciles Indian bank and card statements to the paisa, labels every transaction, and emails a month-end brief.', ext: '★ 0', u: 'https://github.com/profsarthak/personal-finance-briefs' },
     { yr: '2026', t: 'kaggriculture', org: 'Agent for Kaggle’s Kaggriculture simulation: a greedy planner, the A/B and audit instruments that tested it, and 29 documents of findings — most of them negative.', ext: '★ 0', u: 'https://github.com/profsarthak/kaggriculture' },
+    { yr: '2026', t: 'model-cabinet', org: 'Published site for Model Cabinet: simulations of social systems in R, run in the browser through webR. Starts with Watts’s threshold cascades, checked against the 2002 paper.', ext: '★ 0', u: 'https://github.com/profsarthak/model-cabinet' },
     { yr: '2026', t: 'wip-brain', org: 'Interactive 2D/3D map of my Works in Progress Obsidian vault — 199 essays, 1,026 mechanisms, 22 domains. Standard-library Python publisher and a static 3d-force-graph page.', ext: '★ 0', u: 'https://github.com/profsarthak/wip-brain' },
     { yr: '2026', t: 'quant-social-scientist', org: 'Rendered GitHub Pages site for The Quantitative Social Scientist — 250+ entries across twelve tracks and appendices, built from a private Quarto source.', ext: '★ 0', u: 'https://github.com/profsarthak/quant-social-scientist' },
   ],
