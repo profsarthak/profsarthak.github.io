@@ -73,7 +73,6 @@ window.SITE = {
       meta: [['Status', 'One model live · Wright and Minsky next'], ['First model', 'Threshold cascades, after Watts (2002)'], ['Methods', 'Systems thinking · network analysis · agent-based modelling'], ['Stack', 'R, through webR · JavaScript'], ['Licence', 'Code MIT · text and design CC BY 4.0'], ['Host', 'GitHub Pages']],
       links: [
         { t: 'Open the cabinet', u: 'https://profsarthak.github.io/model-cabinet/', d: 'The live site. Every run has its own link.' },
-        { t: 'Threshold cascades', u: 'https://profsarthak.github.io/model-cabinet/threshold-cascades/', d: 'The first model. Press play, then change how many ties people have.' },
         { t: 'Repository', u: 'https://github.com/profsarthak/model-cabinet', d: 'The published site, with the R code the models run on.' },
       ],
       body: [
