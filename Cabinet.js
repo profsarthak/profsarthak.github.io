@@ -24,7 +24,7 @@ function Cabinet({
     className: "q"
   }, "What are you looking for?")), /*#__PURE__*/React.createElement("div", {
     className: "rt"
-  }, "QUANTITATIVE RESEARCH", /*#__PURE__*/React.createElement("br", null), "SOCIAL SCIENCE \xB7 APPLIED BEHAVIOURAL SCIENCE")), /*#__PURE__*/React.createElement("div", {
+  }, "QUANTITATIVE AND COMPUTATIONAL RESEARCH", /*#__PURE__*/React.createElement("br", null), "SOCIAL SCIENCE \xB7 APPLIED BEHAVIOURAL SCIENCE")), /*#__PURE__*/React.createElement("div", {
     className: 'drawer' + (open ? ' open' : '')
   }, /*#__PURE__*/React.createElement("div", {
     className: "drawerbox"

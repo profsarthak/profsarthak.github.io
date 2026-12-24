@@ -29,7 +29,7 @@
    ============================================================ */
 window.SITE = {
   author: 'Sarthak Mohanty',
-  role: 'Quantitative research · applied behavioural science',
+  role: 'Quantitative and computational research · applied behavioural science',
   // Sits where the eyebrow used to, above the greeting on the drawer front.
   quote: 'I almost wish I hadn’t gone down that rabbit-hole—and yet—and yet—it’s rather curious, you know, this sort of life!',
   quoteCite: '— Lewis Carroll, Alice’s Adventures in Wonderland, p. 46',
