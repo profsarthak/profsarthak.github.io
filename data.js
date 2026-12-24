@@ -165,11 +165,14 @@ window.SITE = {
       d: 'An intuition-first encyclopedia for quantitative social science — probability through inference, econometrics and causal inference.',
       s: [['250+', 'entries', 'o'], ['12', 'tracks']],
       meta: [['Entries', '250+'], ['Tracks', '12'], ['Format', 'Quarto'], ['Published', 'GitHub Pages'], ['Source', 'Private']],
-      links: [{ t: 'Read it', u: 'https://profsarthak.github.io/quant-social-scientist/', d: 'The live encyclopedia.' }],
+      links: [
+        { t: 'Read it', u: 'https://profsarthak.github.io/quant-social-scientist/', d: 'The live encyclopedia.' },
+        { t: 'Find a method', u: 'https://profsarthak.github.io/quant-social-scientist/find-a-method.html', d: 'Answer a few questions about your study and see the designs that fit.' },
+      ],
       body: [
         'An intuition-first encyclopedia for quantitative social science research: basic probability through inference, econometrics, causal inference, and the statistical-versus-predictive divide. The aim is intuition before formalism.',
         'More than 250 entries — articles across twelve tracks: an optional primer on logic for researchers; a spine running from an overture and foundations through inference, regression, predictive modelling and causal inference to doing research in the world; and standalone tracks on complexity science, dataframes, machine learning and meta-research, with appendices on the maths, computing and advanced probability.',
-        'The home page is drawn as a route map: a main road that climbs from “what is chance?” to “what caused what?”, side roads that branch off when a question needs them, and the appendices running underneath. Authored in Quarto and published to GitHub Pages. The published repository is build output — the authoring project is kept separate and private.',
+        'The home page is drawn as a route map: a main road that climbs from “what is chance?” to “what caused what?”, side roads that branch off when a question needs them, and the appendices running underneath. Not sure which method fits? Find a method asks a few questions about your goal, design and data, then shows the designs that fit, what each assumes, and how to check it. Authored in Quarto and published to GitHub Pages. The published repository is build output — the authoring project is kept separate and private.',
       ],
     },
   ],
