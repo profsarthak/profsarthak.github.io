@@ -52,34 +52,19 @@ window.SITE = {
 
   projects: [
     {
-      id: 'benign-masochism', cat: 'WIP', ic: 'gamepad-2', t: 'Benign Masochism on Steam',
-      d: 'Why are survival-crafting games — and the studios releasing them — booming? An empirical study of a dread-driven cascade.',
-      s: [['Pre-data', 'phase'], ['Two-stage', 'design']],
-      meta: [['Status', 'Pre-data · lit review first pass done'], ['Next', 'Feasibility probe → pre-registration'], ['Design', 'Two-stage, chained'], ['Demand ID', 'Ukraine-invasion event study'], ['Support', 'Doom-index panel (user + time FE)'], ['Comparison', 'Cozy games (rival) · placebo genre'], ['Supply', 'Genre panel · event study'], ['Data', 'Steam public reviews · R']],
-      links: [{ t: 'Repository', u: 'https://github.com/profsarthak/exploring-benign-masochism-on-steam', d: 'R pipeline, and an append-only decision log with the design rationale.' }],
-      body: [
-        'Why do people love survival-crafting games, and why are studios releasing so many of them? The motivating idea is one causal cascade: as the world feels more precarious, people cope through benign masochism — the taste for hardship you know can’t actually hurt you — and spend it on brutally hard survival games; their unusual success pulls more studios in, and the release rate accelerates.',
-        'What the paper will claim is narrower. A salient shock of dread shifts gamers’ reviewing toward survival games, relative to comparable gamers and to cozy games; separately, survival hits pull in new releases. The full cascade is argued as an interpretation, not claimed as identified — and the coping could be benign masochism or simulation and practice, which the design can’t tell apart.',
-        'The demand stage measures a within-user shift in how much of someone’s Steam reviewing goes to survival games. Its headline test treats the February 2022 invasion of Ukraine as a sudden jump in global dread, comparing language groups that were threatened but safe with distant ones; a panel on doom indices with user and time fixed effects supports it. Survival and cozy shares are estimated separately against a pre-registered table of predictions, with a placebo genre. The supply stage asks whether success drives entry, through a genre-level panel and event studies around breakout hits.',
-        'It’s pre-data: the first pass of the literature is done, and next come a feasibility probe and a pre-registered analysis plan before any pipeline runs. The R code, and an append-only log of every design decision and why it was made, live in the repository.',
+      id: 'qss', cat: 'DOMAIN', ic: 'book-open', t: 'The Quantitative Social Scientist',
+      d: 'An intuition-first encyclopedia for quantitative social science — probability through inference, econometrics and causal inference.',
+      s: [['250+', 'entries', 'o'], ['12', 'tracks']],
+      meta: [['Entries', '250+'], ['Tracks', '12'], ['Format', 'Quarto'], ['Published', 'GitHub Pages'], ['Source', 'Private']],
+      links: [
+        { t: 'Read it', u: 'https://profsarthak.github.io/quant-social-scientist/', d: 'The live encyclopedia.' },
+        { t: 'Find a method', u: 'https://profsarthak.github.io/quant-social-scientist/find-a-method.html', d: 'Answer a few questions about your study and see the designs that fit.' },
       ],
-      pull: 'Benign masochism — the taste for hardship you know can’t actually hurt you.',
-    },
-    {
-      // The working repo (personal-financier) stays private; the public, forkable
-      // version is personal-finance-briefs. Keep bank and card-issuer names off this card.
-      id: 'personal-financier', cat: 'WIP', ic: 'wallet', t: 'Personal Financier',
-      d: 'A personal financial advisor in R — it reads my bank and card statements, checks them to the paisa, labels every transaction, and emails me a month-end brief.',
-      s: [['98%', 'auto-labelled', 'o'], ['R', '+ DuckDB']],
-      meta: [['Status', 'Running, automated monthly'], ['Output', 'Month-end brief, emailed'], ['Brief', 'Self-contained HTML, phone-ready'], ['Stack', 'R · DuckDB · testthat'], ['Runs', 'Locally, on my laptop'], ['Code', 'Public · MIT']],
-      links: [{ t: 'Repository', u: 'https://github.com/profsarthak/personal-finance-briefs', d: 'The public version, built to be forked — a setup script, a doctor that checks the setup, and tests on made-up statements.' }],
       body: [
-        'A personal financial advisor, written in R. It reads my bank and credit-card statements, checks every figure to the paisa, labels each transaction, and emails me a month-end brief: how much to move where, which card to use, and what looks unusual.',
-        'Correctness comes first. Money is stored as whole paise in DuckDB, every printed balance has to equal the previous one plus the transaction, and card statements are checked against the issuer’s own totals. An import that doesn’t reconcile, repeats a file, or looks like a re-download writes nothing at all. On its first full run, rules labelled 594 of 606 real transactions; I reviewed the other 12 by hand in the console, and those answers become labels the rules never overwrite.',
-        'Around that core: card bills linked to the statements they pay, rewards earned against the best card I could have used, and a fun-money section that matches what I spend on to listed companies, upcoming IPOs and draft filings. It runs itself — statements land in a Drive inbox, a scheduled task picks them up, and the brief goes out once everything is in. Still to come: mutual-fund statements — and with them, whether I’m on track for my long-term goal — and AI-suggested categories for the review queue.',
-        'The code is public and built to be forked. It reads the statement formats my own accounts use; another bank or card needs its own reader, and the repository shows the pattern. Statements, amounts and credentials never enter it — the tests run on made-up statements.',
+        'An intuition-first encyclopedia for quantitative social science research: basic probability through inference, econometrics, causal inference, and the statistical-versus-predictive divide. The aim is intuition before formalism.',
+        'More than 250 entries — articles across twelve tracks: an optional primer on logic for researchers; a spine running from an overture and foundations through inference, regression, predictive modelling and causal inference to doing research in the world; and standalone tracks on complexity science, dataframes, machine learning and meta-research, with appendices on the maths, computing and advanced probability.',
+        'The home page is drawn as a route map: a main road that climbs from “what is chance?” to “what caused what?”, side roads that branch off when a question needs them, and the appendices running underneath. Not sure which method fits? Find a method asks a few questions about your goal, design and data, then shows the designs that fit, what each assumes, and how to check it. Authored in Quarto and published to GitHub Pages. The published repository is build output — the authoring project is kept separate and private.',
       ],
-      pull: 'If the balances don’t reconcile to the paisa, nothing gets written.',
     },
     {
       id: 'model-cabinet', cat: 'SIMULATION', ic: 'waypoints', t: 'Model Cabinet',
@@ -95,19 +80,6 @@ window.SITE = {
         'Why does one idea take over a whole network while another dies after three people? Model Cabinet is a set of simulations for questions like that. Each model is one run seen three ways: the feedback loops that drive it, the network it spreads through, and the agents whose rules produce it. Change a parameter and all three respond.',
         'The first model re-creates Duncan Watts’s 2002 paper on threshold cascades, in which people adopt something once enough of their neighbours have. I checked my version against his published figures. The point where extra ties stop cascades from spreading lands 0.04 ties per person from his, on average. One of his results doesn’t match mine, and the page says so.',
         'It’s written in R and runs entirely in the browser through webR, with no server and no accounts. You can compare two runs, repeat one over many random seeds, upload a network of your own (it never leaves your device), and export a run as an R script that reproduces it. Each parameter shows where its value comes from, and the page says where the model misleads.',
-      ],
-    },
-    {
-      // The id is part of the card's address, so it keeps its first name: links to #/projects/odisha-cyclones still work.
-      id: 'odisha-cyclones', cat: 'VISUALISATION', ic: 'cloud-rain-wind', t: 'Cyclone Tracker',
-      d: 'Cyclones and typhoons around three places from my life — Mumbai, the Philippines and Odisha — replayed on a map.',
-      s: [['23', 'storms', 'o'], ['3', 'regions'], ['1999–2026', 'span']],
-      meta: [['Regions', 'Arabian Sea · Western Pacific · Bay of Bengal'], ['Tracks', 'IBTrACS · IMD bulletins'], ['Winds', 'IMD, 3-minute · JMA, 10-minute'], ['Basemap', 'Natural Earth, via QGIS'], ['Stack', 'R · D3'], ['Host', 'GitHub Pages']],
-      links: [{ t: 'Open the tracker', u: 'https://profsarthak.github.io/cyclones/', d: 'Pick a region and a storm, then press play or drag the timeline. Every storm has its own link.' }],
-      body: [
-        'I spent my infancy in Mumbai, my childhood in the Philippines, and my teenage years onwards in Odisha, where my heritage is and where I’ve lived through some of these storms. This is a way to watch the storms of all three places: pick a cyclone, press play or drag the timeline, and see it form at sea, come ashore, and break up.',
-        'There are 23. Five are from the Arabian Sea, on Mumbai’s side of India; none of them hit the city itself. Nine are typhoons and tropical storms that crossed the Philippines in the years I lived there, listed by their local names: Ondoy, Sendong, Yolanda. Nine affected Odisha, from the 1999 Super Cyclone to Akvan in 2026. A readout follows each storm’s wind, pressure and distance to land, and an event log marks when it strengthened, made landfall or weakened.',
-        'The tracks come from the IBTrACS archive, with the India Meteorological Department’s winds for Mumbai and Odisha and the Japan Meteorological Agency’s for the Philippines. The two measure wind differently, so storms compare within a region but not across them, and the page says so. IBTrACS doesn’t have values for the two 2026 storms yet, so those are read from the bulletins issued at the time. An R script prepares the data and the map is drawn in D3; zoom in and the names thin out the way they do on a web map.',
       ],
     },
     {
@@ -127,22 +99,20 @@ window.SITE = {
       pull: 'Every mechanism is one reusable causal claim.',
     },
     {
-      id: 'kaggriculture', cat: 'COMPETITION', ic: 'bot', t: 'Kaggriculture',
-      d: 'My first agent that plays a game — a greedy planner for a two-farm Kaggle economy, and the instruments built to measure whether it was any good.',
-      s: [['#7,097', 'of 10,148', 'o'], ['720', 'moves / game']],
-      meta: [['Competition', 'Kaggle · Kaggriculture'], ['Status', 'Closed · Oct 2026'], ['Final standing', '#7,097 / 10,148 · score 509.8'], ['At freeze (Aug)', '#2,075 / 3,687 · 49% wins'], ['Agent', 'Greedy planner, ~1,500 lines'], ['Cadence', '720 decisions/game, <1s each'], ['Code', 'Public · CC BY 4.0']],
-      links: [
-        { t: 'Repository', u: 'https://github.com/profsarthak/kaggriculture', d: 'The agent, its instruments, and 29 documents on what worked and what didn’t.' },
-        { t: 'The competition', u: 'https://www.kaggle.com/competitions/kaggriculture', d: 'Kaggriculture on Kaggle.' },
-      ],
+      // The working repo (personal-financier) stays private; the public, forkable
+      // version is personal-finance-briefs. Keep bank and card-issuer names off this card.
+      id: 'personal-financier', cat: 'WIP', ic: 'wallet', t: 'Personal Financier',
+      d: 'A personal financial advisor in R — it reads my bank and card statements, checks them to the paisa, labels every transaction, and emails me a month-end brief.',
+      s: [['98%', 'auto-labelled', 'o'], ['R', '+ DuckDB']],
+      meta: [['Status', 'Running, automated monthly'], ['Output', 'Month-end brief, emailed'], ['Brief', 'Self-contained HTML, phone-ready'], ['Stack', 'R · DuckDB · testthat'], ['Runs', 'Locally, on my laptop'], ['Code', 'Public · MIT']],
+      links: [{ t: 'Repository', u: 'https://github.com/profsarthak/personal-finance-briefs', d: 'The public version, built to be forked — a setup script, a doctor that checks the setup, and tests on made-up statements.' }],
       body: [
-        'My first autonomous agent: a program that plays a game on my behalf, thousands of times, while I’m asleep. It’s an entry for Kaggriculture, a Kaggle simulation competition — you write a function, upload it, and Kaggle runs it against everyone else’s.',
-        'Two neighbouring farms run for thirty in-game days, and whoever has more money at the end wins. The agent makes that farm’s decisions 720 times a game, in under a second each time, so the real currency isn’t money — it’s worker-turns, and most of the strategy is about what not to spend them on. Prices move when you sell, the market is shared with your opponent, and both farms are public, so you can watch a commitment coming days before it reaches market.',
-        'What I built is a greedy planner in three layers — decide what each patch of land is for, emit every job that wants doing with a priority, then hand jobs to workers discounted by how far they must walk. Around it sits the part I didn’t expect to dominate the work: instruments to test whether any given change actually helped.',
-        'I froze the agent in August, almost exactly the median team at the time; when the competition closed it finished 7,097th of 10,148, below the median — the field nearly tripled over the final seven weeks while the agent stood still. The findings are the interesting part, and most of them are negative. Thirteen structural changes are documented as rejected against three adopted; small positives kept evaporating as I ran more games. Measuring, it turned out, was harder than building.',
-        'With the competition over, the repository is public — the agent, the instruments, and twenty-nine documents on what worked, what didn’t, and the times I measured something wrong and had to take it back.',
+        'A personal financial advisor, written in R. It reads my bank and credit-card statements, checks every figure to the paisa, labels each transaction, and emails me a month-end brief: how much to move where, which card to use, and what looks unusual.',
+        'Correctness comes first. Money is stored as whole paise in DuckDB, every printed balance has to equal the previous one plus the transaction, and card statements are checked against the issuer’s own totals. An import that doesn’t reconcile, repeats a file, or looks like a re-download writes nothing at all. On its first full run, rules labelled 594 of 606 real transactions; I reviewed the other 12 by hand in the console, and those answers become labels the rules never overwrite.',
+        'Around that core: card bills linked to the statements they pay, rewards earned against the best card I could have used, and a fun-money section that matches what I spend on to listed companies, upcoming IPOs and draft filings. It runs itself — statements land in a Drive inbox, a scheduled task picks them up, and the brief goes out once everything is in. Still to come: mutual-fund statements — and with them, whether I’m on track for my long-term goal — and AI-suggested categories for the review queue.',
+        'The code is public and built to be forked. It reads the statement formats my own accounts use; another bank or card needs its own reader, and the repository shows the pattern. Statements, amounts and credentials never enter it — the tests run on made-up statements.',
       ],
-      pull: 'Measuring turned out to be harder than building — almost everything that seemed obviously good wasn’t.',
+      pull: 'If the balances don’t reconcile to the paisa, nothing gets written.',
     },
     {
       id: 'news-digest', cat: 'PUBLIC DOMAIN', ic: 'newspaper', t: 'News Digest',
@@ -161,19 +131,49 @@ window.SITE = {
       pull: 'Its reader runs on this design system — the same square corners, ink borders and mono chrome as this site.',
     },
     {
-      id: 'qss', cat: 'DOMAIN', ic: 'book-open', t: 'The Quantitative Social Scientist',
-      d: 'An intuition-first encyclopedia for quantitative social science — probability through inference, econometrics and causal inference.',
-      s: [['250+', 'entries', 'o'], ['12', 'tracks']],
-      meta: [['Entries', '250+'], ['Tracks', '12'], ['Format', 'Quarto'], ['Published', 'GitHub Pages'], ['Source', 'Private']],
+      // The id is part of the card's address, so it keeps its first name: links to #/projects/odisha-cyclones still work.
+      id: 'odisha-cyclones', cat: 'VISUALISATION', ic: 'cloud-rain-wind', t: 'Cyclone Tracker',
+      d: 'Cyclones and typhoons around three places from my life — Mumbai, the Philippines and Odisha — replayed on a map.',
+      s: [['23', 'storms', 'o'], ['3', 'regions'], ['1999–2026', 'span']],
+      meta: [['Regions', 'Arabian Sea · Western Pacific · Bay of Bengal'], ['Tracks', 'IBTrACS · IMD bulletins'], ['Winds', 'IMD, 3-minute · JMA, 10-minute'], ['Basemap', 'Natural Earth, via QGIS'], ['Stack', 'R · D3'], ['Host', 'GitHub Pages']],
+      links: [{ t: 'Open the tracker', u: 'https://profsarthak.github.io/cyclones/', d: 'Pick a region and a storm, then press play or drag the timeline. Every storm has its own link.' }],
+      body: [
+        'I spent my infancy in Mumbai, my childhood in the Philippines, and my teenage years onwards in Odisha, where my heritage is and where I’ve lived through some of these storms. This is a way to watch the storms of all three places: pick a cyclone, press play or drag the timeline, and see it form at sea, come ashore, and break up.',
+        'There are 23. Five are from the Arabian Sea, on Mumbai’s side of India; none of them hit the city itself. Nine are typhoons and tropical storms that crossed the Philippines in the years I lived there, listed by their local names: Ondoy, Sendong, Yolanda. Nine affected Odisha, from the 1999 Super Cyclone to Akvan in 2026. A readout follows each storm’s wind, pressure and distance to land, and an event log marks when it strengthened, made landfall or weakened.',
+        'The tracks come from the IBTrACS archive, with the India Meteorological Department’s winds for Mumbai and Odisha and the Japan Meteorological Agency’s for the Philippines. The two measure wind differently, so storms compare within a region but not across them, and the page says so. IBTrACS doesn’t have values for the two 2026 storms yet, so those are read from the bulletins issued at the time. An R script prepares the data and the map is drawn in D3; zoom in and the names thin out the way they do on a web map.',
+      ],
+    },
+    {
+      id: 'benign-masochism', cat: 'WIP', ic: 'gamepad-2', t: 'Benign Masochism on Steam',
+      d: 'Why are survival-crafting games — and the studios releasing them — booming? An empirical study of a dread-driven cascade.',
+      s: [['Pre-data', 'phase'], ['Two-stage', 'design']],
+      meta: [['Status', 'Pre-data · lit review first pass done'], ['Next', 'Feasibility probe → pre-registration'], ['Design', 'Two-stage, chained'], ['Demand ID', 'Ukraine-invasion event study'], ['Support', 'Doom-index panel (user + time FE)'], ['Comparison', 'Cozy games (rival) · placebo genre'], ['Supply', 'Genre panel · event study'], ['Data', 'Steam public reviews · R']],
+      links: [{ t: 'Repository', u: 'https://github.com/profsarthak/exploring-benign-masochism-on-steam', d: 'R pipeline, and an append-only decision log with the design rationale.' }],
+      body: [
+        'Why do people love survival-crafting games, and why are studios releasing so many of them? The motivating idea is one causal cascade: as the world feels more precarious, people cope through benign masochism — the taste for hardship you know can’t actually hurt you — and spend it on brutally hard survival games; their unusual success pulls more studios in, and the release rate accelerates.',
+        'What the paper will claim is narrower. A salient shock of dread shifts gamers’ reviewing toward survival games, relative to comparable gamers and to cozy games; separately, survival hits pull in new releases. The full cascade is argued as an interpretation, not claimed as identified — and the coping could be benign masochism or simulation and practice, which the design can’t tell apart.',
+        'The demand stage measures a within-user shift in how much of someone’s Steam reviewing goes to survival games. Its headline test treats the February 2022 invasion of Ukraine as a sudden jump in global dread, comparing language groups that were threatened but safe with distant ones; a panel on doom indices with user and time fixed effects supports it. Survival and cozy shares are estimated separately against a pre-registered table of predictions, with a placebo genre. The supply stage asks whether success drives entry, through a genre-level panel and event studies around breakout hits.',
+        'It’s pre-data: the first pass of the literature is done, and next come a feasibility probe and a pre-registered analysis plan before any pipeline runs. The R code, and an append-only log of every design decision and why it was made, live in the repository.',
+      ],
+      pull: 'Benign masochism — the taste for hardship you know can’t actually hurt you.',
+    },
+    {
+      id: 'kaggriculture', cat: 'COMPETITION', ic: 'bot', t: 'Kaggriculture',
+      d: 'My first agent that plays a game — a greedy planner for a two-farm Kaggle economy, and the instruments built to measure whether it was any good.',
+      s: [['#7,097', 'of 10,148', 'o'], ['720', 'moves / game']],
+      meta: [['Competition', 'Kaggle · Kaggriculture'], ['Status', 'Closed · Oct 2026'], ['Final standing', '#7,097 / 10,148 · score 509.8'], ['At freeze (Aug)', '#2,075 / 3,687 · 49% wins'], ['Agent', 'Greedy planner, ~1,500 lines'], ['Cadence', '720 decisions/game, <1s each'], ['Code', 'Public · CC BY 4.0']],
       links: [
-        { t: 'Read it', u: 'https://profsarthak.github.io/quant-social-scientist/', d: 'The live encyclopedia.' },
-        { t: 'Find a method', u: 'https://profsarthak.github.io/quant-social-scientist/find-a-method.html', d: 'Answer a few questions about your study and see the designs that fit.' },
+        { t: 'Repository', u: 'https://github.com/profsarthak/kaggriculture', d: 'The agent, its instruments, and 29 documents on what worked and what didn’t.' },
+        { t: 'The competition', u: 'https://www.kaggle.com/competitions/kaggriculture', d: 'Kaggriculture on Kaggle.' },
       ],
       body: [
-        'An intuition-first encyclopedia for quantitative social science research: basic probability through inference, econometrics, causal inference, and the statistical-versus-predictive divide. The aim is intuition before formalism.',
-        'More than 250 entries — articles across twelve tracks: an optional primer on logic for researchers; a spine running from an overture and foundations through inference, regression, predictive modelling and causal inference to doing research in the world; and standalone tracks on complexity science, dataframes, machine learning and meta-research, with appendices on the maths, computing and advanced probability.',
-        'The home page is drawn as a route map: a main road that climbs from “what is chance?” to “what caused what?”, side roads that branch off when a question needs them, and the appendices running underneath. Not sure which method fits? Find a method asks a few questions about your goal, design and data, then shows the designs that fit, what each assumes, and how to check it. Authored in Quarto and published to GitHub Pages. The published repository is build output — the authoring project is kept separate and private.',
+        'My first autonomous agent: a program that plays a game on my behalf, thousands of times, while I’m asleep. It’s an entry for Kaggriculture, a Kaggle simulation competition — you write a function, upload it, and Kaggle runs it against everyone else’s.',
+        'Two neighbouring farms run for thirty in-game days, and whoever has more money at the end wins. The agent makes that farm’s decisions 720 times a game, in under a second each time, so the real currency isn’t money — it’s worker-turns, and most of the strategy is about what not to spend them on. Prices move when you sell, the market is shared with your opponent, and both farms are public, so you can watch a commitment coming days before it reaches market.',
+        'What I built is a greedy planner in three layers — decide what each patch of land is for, emit every job that wants doing with a priority, then hand jobs to workers discounted by how far they must walk. Around it sits the part I didn’t expect to dominate the work: instruments to test whether any given change actually helped.',
+        'I froze the agent in August, almost exactly the median team at the time; when the competition closed it finished 7,097th of 10,148, below the median — the field nearly tripled over the final seven weeks while the agent stood still. The findings are the interesting part, and most of them are negative. Thirteen structural changes are documented as rejected against three adopted; small positives kept evaporating as I ran more games. Measuring, it turned out, was harder than building.',
+        'With the competition over, the repository is public — the agent, the instruments, and twenty-nine documents on what worked, what didn’t, and the times I measured something wrong and had to take it back.',
       ],
+      pull: 'Measuring turned out to be harder than building — almost everything that seemed obviously good wasn’t.',
     },
   ],
 
@@ -262,22 +262,6 @@ window.SITE = {
     // Essays first published on Busara's blog (featured with permission). The
     // detail pages summarise; the full text and references stay on Busara.
     {
-      id: 'the-makings-of-a-wave', cat: 'ESSAY', ic: 'waves', t: 'The makings of a wave',
-      d: 'Part one of two, for Busara’s blog: what generative AI is doing to the first years of a career, and why the damage may not show.',
-      s: [['15 Dec 2026', 'date', 'o'], ['10 min', 'read']],
-      meta: [['Published', 'Busara blog · 15 Dec 2026'], ['Series', 'Part 1 of 2'], ['Claim', 'Masking']],
-      links: [
-        { t: 'Read it on Busara’s blog', u: 'https://busara.global/blog/the-makings-of-a-wave-considering-the-impact-of-generative-ai-on-the-new-cohorts/', d: 'The makings of a wave: Considering the impact of generative AI on the new cohorts — the full essay and its references.' },
-        { t: 'Part two', u: '#/blog/to-ride-the-wave-or-not', d: 'What it would cost.' },
-      ],
-      body: [
-        'The first of a two-part series I wrote for Busara’s blog on how generative AI is changing the early years of professional life. This part sets out what I’m seeing and what the evidence says; part two weighs what it would cost.',
-        'It starts between two camps I can’t choose between: friends whose employers now reward them for how much of their work runs through a model, and a professor who believes you earn an answer by doing the work that produces it. The evidence so far says the wave reaches the newest workers first. In the occupations most exposed to AI, employment for 22-to-25-year-olds fell by about 16% relative to the least exposed (Brynjolfsson et al., 2025), and at firms adopting generative AI, junior employment fell while senior employment held (Hosseini and Lichtinger, 2026).',
-        'But the people I worry about are the ones still at their desks. My claim is that generative AI lets young professionals skip the groundwork that builds judgement while making their work look as though they hadn’t. I call it masking. The output looks right, so no one looks harder; the résumé keeps compounding while the judgement underneath does not. Unlike an old bluff, it survives ordinary scrutiny, often including the scrutiny of the person doing it.',
-      ],
-      pull: 'AI doesn’t only do the work, it hides the failures the work was supposed to teach.',
-    },
-    {
       id: 'to-ride-the-wave-or-not', cat: 'ESSAY', ic: 'scale', t: 'To ride the wave or not',
       d: 'Part two: what masking might cost over a career, the best case against my worry, and a thought experiment with two desks.',
       s: [['15 Dec 2026', 'date', 'o'], ['14 min', 'read']],
@@ -293,6 +277,22 @@ window.SITE = {
         'Then I treat the claim the way I would a research question: one analyst, held fixed, placed at two firms. One automates her junior work for throughput; the other lets her take the first pass and takes it apart with her. If the two careers cross, as I assume but cannot show, masking is less a trait of a generation than an outcome of the desks we design for it.',
       ],
       pull: 'Masking is less a trait of a generation than an equilibrium outcome of the incentives that generation walks into.',
+    },
+    {
+      id: 'the-makings-of-a-wave', cat: 'ESSAY', ic: 'waves', t: 'The makings of a wave',
+      d: 'Part one of two, for Busara’s blog: what generative AI is doing to the first years of a career, and why the damage may not show.',
+      s: [['15 Dec 2026', 'date', 'o'], ['10 min', 'read']],
+      meta: [['Published', 'Busara blog · 15 Dec 2026'], ['Series', 'Part 1 of 2'], ['Claim', 'Masking']],
+      links: [
+        { t: 'Read it on Busara’s blog', u: 'https://busara.global/blog/the-makings-of-a-wave-considering-the-impact-of-generative-ai-on-the-new-cohorts/', d: 'The makings of a wave: Considering the impact of generative AI on the new cohorts — the full essay and its references.' },
+        { t: 'Part two', u: '#/blog/to-ride-the-wave-or-not', d: 'What it would cost.' },
+      ],
+      body: [
+        'The first of a two-part series I wrote for Busara’s blog on how generative AI is changing the early years of professional life. This part sets out what I’m seeing and what the evidence says; part two weighs what it would cost.',
+        'It starts between two camps I can’t choose between: friends whose employers now reward them for how much of their work runs through a model, and a professor who believes you earn an answer by doing the work that produces it. The evidence so far says the wave reaches the newest workers first. In the occupations most exposed to AI, employment for 22-to-25-year-olds fell by about 16% relative to the least exposed (Brynjolfsson et al., 2025), and at firms adopting generative AI, junior employment fell while senior employment held (Hosseini and Lichtinger, 2026).',
+        'But the people I worry about are the ones still at their desks. My claim is that generative AI lets young professionals skip the groundwork that builds judgement while making their work look as though they hadn’t. I call it masking. The output looks right, so no one looks harder; the résumé keeps compounding while the judgement underneath does not. Unlike an old bluff, it survives ordinary scrutiny, often including the scrutiny of the person doing it.',
+      ],
+      pull: 'AI doesn’t only do the work, it hides the failures the work was supposed to teach.',
     },
     {
       // Dated to the site's first commit (21 July 2026), so it mentions nothing later.
